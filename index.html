@@ -3,2937 +3,1094 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1120" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Finanzas" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" id="appleTouchIcon" href="icon.svg" />
-  <title>Finanzas Familiares</title>
-  <script>
-    (function () {
-      try {
-        const c = document.createElement("canvas");
-        c.width = 180;
-        c.height = 180;
-        const ctx = c.getContext("2d");
-        const grad = ctx.createLinearGradient(0, 0, 180, 180);
-        grad.addColorStop(0, "#16223d");
-        grad.addColorStop(1, "#0b1120");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 180, 180);
-
-        ctx.beginPath();
-        ctx.arc(90, 90, 60, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(34, 197, 94, 0.15)";
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "rgba(34, 197, 94, 0.45)";
-        ctx.stroke();
-
-        ctx.fillStyle = "#22c55e";
-        ctx.font = "800 78px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("$", 90, 95);
-
-        const link = document.getElementById("appleTouchIcon");
-        if (link) link.href = c.toDataURL("image/png");
-      } catch (e) {}
-    })();
-  </script>
+  <title>IRON LOG — Gym Tracker</title>
+  <meta name="theme-color" content="#0a0a0c" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1b2742;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-soft: rgba(34, 197, 94, 0.14);
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.14);
-      --blue: #38bdf8;
-      --blue-soft: rgba(56, 189, 248, 0.14);
-      --purple: #a855f7;
-      --purple-soft: rgba(168, 85, 247, 0.14);
+      --bg: #000000;
+      --surface: #121214;
+      --surface-2: #1c1c1e;
+      --surface-3: #2c2c2e;
+      --border: rgba(255,255,255,0.08);
+      --text: #f5f5f7;
+      --muted: #98989d;
+      --accent: #30d158;
+      --accent-dim: rgba(48,209,88,0.14);
+      --blue: #0a84ff;
+      --orange: #ff9f0a;
+      --danger: #ff453a;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .hidden { display: none !important; }
 
-    .app-shell {
-      width: 100%;
-      max-width: 470px;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      position: relative;
-    }
-
-    .login-shell {
-      width: 100%;
-      max-width: 470px;
-      min-height: 100dvh;
-      padding: 28px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .login-card {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+    /* Auth Screen */
+    #authScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
       padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 35;
-      background: rgba(11, 17, 32, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 11px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .date-label {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--blue);
-      cursor: pointer;
-    }
-
-    .feedback-banner {
-      position: fixed;
-      top: 56px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-8px);
-      width: calc(100% - 32px);
-      max-width: 438px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border: 1px solid rgba(34, 197, 94, 0.55);
-      background: #14532d;
-      color: #f0fdf4;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      z-index: 60;
-    }
-
-    .feedback-banner.show {
-      display: flex;
-      animation: bannerIn 0.18s ease forwards;
-    }
-
-    .feedback-banner.warn {
-      border-color: rgba(245, 158, 11, 0.6);
-      background: #78350f;
-      color: #fffbeb;
-    }
-
-    .feedback-banner.purple {
-      border-color: rgba(168, 85, 247, 0.6);
-      background: #581c87;
-      color: #faf5ff;
-    }
-
-    @keyframes bannerIn {
-      from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
-      to { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
-
-    .content {
-      flex: 1;
-      padding: 14px 16px 96px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      animation: fadeIn 0.15s ease;
-    }
-
-    .tab-panel.active {
-      display: flex;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0.45; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes flashUpdate {
-      0% { background: rgba(56, 189, 248, 0.32); transform: scale(1.03); }
-      100% { background: transparent; transform: scale(1); }
-    }
-
-    .flash-anim {
-      animation: flashUpdate 0.65s ease;
-      border-radius: 8px;
-    }
-
-    .hero-card {
-      background: linear-gradient(160deg, #16223d 0%, #10182b 100%);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-    }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .hero-subtitle {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .due-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    .free-money {
-      font-size: 2.35rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      margin-bottom: 12px;
-      display: inline-block;
-    }
-
-    .free-money.negative {
-      color: var(--danger);
-    }
-
-    .paused-notice {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      width: 100%;
-      margin-bottom: 12px;
-      padding: 8px 11px;
-      border-radius: 12px;
-      background: var(--warn-soft);
-      border: 1px solid rgba(245, 158, 11, 0.32);
-      color: #fde68a;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .paused-notice:active {
-      transform: scale(0.99);
-    }
-
-    .mini-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .mini-stat {
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 12px;
-      padding: 9px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .mini-stat-label {
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .mini-stat-val {
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-
-    .esencial-card {
-      background: var(--surface);
-      border: 1px solid rgba(168, 85, 247, 0.28);
-      border-radius: 16px;
-      padding: 13px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .esencial-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .esencial-title {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #d8b4fe;
-    }
-
-    .esencial-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .esencial-amount {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text);
-      display: inline-block;
-    }
-
-    .actions-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .action-btn {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 8px;
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.8rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-
-    .action-btn:active {
-      transform: scale(0.96);
-    }
-
-    .action-btn .icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .btn-income .icon { background: var(--accent-soft); color: var(--accent); }
-    .btn-expense .icon { background: var(--danger-soft); color: var(--danger); }
-    .btn-commit .icon { background: var(--warn-soft); color: var(--warn); }
-
-    .subtabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 3px;
-      gap: 4px;
-    }
-
-    .subtab-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px 4px;
-      border-radius: 9px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .subtab-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .section-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .list-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      transition: opacity 0.2s ease;
-    }
-
-    .item-row.paid-row {
-      opacity: 0.5;
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .item-row.paused-row {
-      border-color: rgba(245, 158, 11, 0.25);
-      background: rgba(27, 39, 66, 0.75);
-    }
-
-    .item-main {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .item-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-meta {
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .pill {
-      font-size: 0.66rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .pill-ahorro { background: var(--accent-soft); color: var(--accent); }
-    .pill-credit { background: var(--warn-soft); color: var(--warn); }
-    .pill-esencial { background: var(--purple-soft); color: #d8b4fe; }
-    .pill-user { background: var(--blue-soft); color: var(--blue); }
-    .pill-paid { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
-    .pill-due { background: var(--danger-soft); color: #fca5a5; }
-    .pill-soon { background: var(--warn-soft); color: #fde68a; }
-    .pill-paused { background: var(--warn-soft); color: var(--warn); }
-
-    .item-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .item-amount {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .btn-row-actions {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .btn-small {
-      border: none;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-pay { background: var(--accent); color: #052e16; }
-    .btn-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.35); }
-    .btn-purple { background: var(--purple); color: #fff; }
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      padding: 4px 6px;
-    }
-
-    .history-group-header {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-      padding: 4px 2px 0 2px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .form-control {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 11px;
-      font-size: 0.86rem;
-      outline: none;
-      width: 100%;
-    }
-
-    .type-toggle-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .type-choice {
-      border: 1.5px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      border-radius: 12px;
-      padding: 11px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .type-choice strong {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--text);
-      margin-bottom: 2px;
-    }
-
-    .type-choice span {
-      font-size: 0.68rem;
-    }
-
-    .type-choice.selected-var {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-    }
-
-    .type-choice.selected-esc {
-      border-color: var(--purple);
-      background: var(--purple-soft);
-    }
-
-    .type-choice.selected-add {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .type-choice.selected-sub {
-      border-color: var(--warn);
-      background: var(--warn-soft);
-    }
-
-    .helper-hint {
-      font-size: 0.74rem;
-      color: var(--blue);
-      background: var(--blue-soft);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
+      background: radial-gradient(circle at top, rgba(48,209,88,0.12), transparent 55%), #000;
+    }
+    .auth-card {
+      width: 100%; max-width: 390px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 26px; padding: 28px 24px; box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; letter-spacing: -0.03em; font-size: 1.45rem;
+    }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 16px var(--accent);
+    }
+    .auth-sub { color: var(--muted); font-size: 0.92rem; margin: 6px 0 22px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .input, .select, .textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.96rem; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+
+    .btn {
+      border: none; border-radius: var(--radius-sm); padding: 12px 16px;
+      font-weight: 650; font-size: 0.95rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform .08s, opacity .15s, background .15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #05160a; width: 100%; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(255,69,58,0.16); color: var(--danger); }
+    .btn-sm { padding: 8px 12px; font-size: 0.84rem; border-radius: 10px; }
+    .auth-error { color: var(--danger); font-size: 0.85rem; margin-top: 10px; min-height: 18px; }
+    .auth-toggle { text-align: center; margin-top: 14px; font-size: 0.88rem; color: var(--muted); }
+    .auth-toggle button { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; }
+
+    /* Main App */
+    .app-shell { max-width: 760px; margin: 0 auto; padding: 14px 14px 110px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px 14px; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 560px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .stat-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .progress-wrap { background: var(--surface-2); height: 10px; border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #64e884); border-radius: 999px; width: 0%; transition: width .35s ease; }
+
+    .routine-item, .history-item, .exercise-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge { display: inline-flex; align-items: center; font-size: 0.72rem; font-weight: 650; padding: 3px 8px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
+    .badge-accent { background: var(--accent-dim); color: var(--accent); }
+    .badge-blue { background: rgba(10,132,255,0.16); color: #5aa9ff; }
+    .badge-orange { background: rgba(255,159,10,0.16); color: var(--orange); }
+
+    .set-row { display: grid; grid-template-columns: 36px 1fr 1fr 44px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .set-row.time-mode { grid-template-columns: 36px 1fr auto 44px; }
+    .set-num { width: 30px; height: 30px; border-radius: 9px; background: var(--surface-3); display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .set-input { width: 100%; background: #0d0d0f; border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; font-size: 0.92rem; text-align: center; }
+    .check-btn { width: 40px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-3); color: var(--muted); font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+    .check-btn.done { background: var(--accent); color: #05160a; border-color: var(--accent); }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .chip.active { background: var(--accent); color: #05160a; border-color: var(--accent); }
 
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 470px;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      z-index: 30;
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px;
+      width: calc(100% - 24px); max-width: 520px;
+      background: rgba(20,20,23,0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 22px; padding: 6px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; box-shadow: var(--shadow); z-index: 40;
     }
+    .nav-btn { background: none; border: none; color: var(--muted); padding: 8px 4px; border-radius: 15px; font-size: 0.72rem; font-weight: 650; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn span.ico { font-size: 1.15rem; }
+    .nav-btn.active { background: var(--surface-3); color: var(--accent); }
 
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 6px 4px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
+    #restBar {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px;
+      width: calc(100% - 28px); max-width: 500px;
+      background: #17241a; border: 1px solid rgba(48,209,88,0.45); border-radius: 16px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow); z-index: 45;
     }
-
-    .nav-btn.active {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.07);
-    }
-
-    .nav-icon { font-size: 1.15rem; }
+    #restClock { font-size: 1.25rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 60; padding: 12px;
     }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      width: 100%;
-      max-width: 470px;
-      background: var(--surface);
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
-      border: 1px solid var(--border);
-      padding: 18px 18px 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      max-height: 90dvh;
-      overflow-y: auto;
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+    .modal {
+      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--shadow);
     }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #1f1f24; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; z-index: 80; box-shadow: var(--shadow);
     }
-
-    .modal-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #052e16;
-      border: none;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      padding: 16px 8px;
-    }
-
-    .err-msg {
-      color: #fca5a5;
-      font-size: 0.8rem;
-      min-height: 18px;
-    }
-
-    .pos { color: var(--accent); }
-    .neg { color: var(--danger); }
-    .purp { color: #d8b4fe; }
   </style>
 </head>
 <body>
-  <div id="loginScreen" class="login-shell">
-    <div class="login-card">
-      <div>
-        <h1 style="margin:0; font-size:1.25rem;">Finanzas Familiares</h1>
-        <p style="margin:4px 0 0; font-size:0.82rem; color:var(--muted);">
-          Acceso privado para la familia (sesión guardada en el dispositivo).
-        </p>
+
+  <!-- AUTH SCREEN -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="brand"><span class="brand-dot"></span> IRON LOG</div>
+      <p class="auth-sub">Tu registro personal de gym, rutinas y marcas.</p>
+      <div class="field">
+        <label>Correo electrónico</label>
+        <input id="authEmail" class="input" type="email" placeholder="tu@correo.com" autocomplete="email" />
       </div>
-
-      <form id="loginForm" style="display:flex; flex-direction:column; gap:12px;">
-        <div class="field">
-          <label for="loginMemberSelect">¿Quién eres?</label>
-          <select class="form-control" id="loginMemberSelect" required>
-            <option value="" disabled selected>-- Selecciona quién eres --</option>
-            <option value="Sebastián">Sebastián</option>
-            <option value="Mamá">Mamá</option>
-            <option value="Papá">Papá</option>
-            <option value="Rubén">Rubén</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="loginEmail">Correo electrónico</label>
-          <input class="form-control" id="loginEmail" type="email" autocomplete="email" placeholder="correo@ejemplo.com" required />
-        </div>
-
-        <div class="field">
-          <label for="loginPassword">Contraseña</label>
-          <input class="form-control" id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
-        </div>
-
-        <button class="btn-primary" id="loginSubmitBtn" type="submit">Entrar</button>
-        <div class="err-msg" id="loginError"></div>
-      </form>
+      <div class="field">
+        <label>Contraseña</label>
+        <input id="authPass" class="input" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button id="authSubmitBtn" class="btn btn-primary">Iniciar sesión</button>
+      <div id="authError" class="auth-error"></div>
+      <div class="auth-toggle">
+        <span id="authToggleText">¿Primera vez?</span>
+        <button id="authToggleBtn" type="button">Crear cuenta</button>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="app-shell hidden" id="appShell">
-    <header class="top-bar">
-      <div class="date-label" id="currentDateText"></div>
-      <div class="top-actions">
-        <button class="user-pill" onclick="openModal('user')" title="Perfil en este dispositivo">
-          <span>👤</span>
-          <span id="activeUserLabel">Sebastián</span>
-        </button>
-        <button class="btn-small btn-secondary" onclick="logoutApp()">Salir</button>
+  <!-- MAIN APP -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand" style="font-size:1.2rem;"><span class="brand-dot"></span> IRON LOG</div>
+      <div class="topbar-right">
+        <button id="unitToggle" class="pill-btn">kg</button>
+        <button id="logoutBtn" class="pill-btn">Salir</button>
       </div>
     </header>
 
-    <div class="feedback-banner" id="feedbackBanner">
-      <span id="feedbackText">✓ Guardado</span>
-      <button class="btn-small btn-ghost" style="color:inherit;" onclick="hideFeedback()">✕</button>
-    </div>
+    <main id="view-home">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Días este mes</div>
+          <div class="stat-value" id="statMonthDays">0</div>
+          <div class="stat-sub" id="statMonthGoalSub">Meta: 20 días</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Racha actual</div>
+          <div class="stat-value" id="statStreak">0</div>
+          <div class="stat-sub">días seguidos</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Volumen hoy</div>
+          <div class="stat-value" id="statTodayVol">0</div>
+          <div class="stat-sub" id="statTodayVolUnit">kg levantados</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ejercicios hoy</div>
+          <div class="stat-value" id="statTodayEx">0</div>
+          <div class="stat-sub">completados</div>
+        </div>
+      </div>
 
-    <main class="content">
-      <section class="tab-panel active" id="tab-home">
-        <div class="hero-card">
-          <div class="hero-top">
-            <span class="hero-subtitle">Dinero libre real</span>
-            <span class="due-badge" id="dueBadgeVal">0 pendientes</span>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Meta mensual</h2>
+            <div class="muted" id="goalMonthLabel">Se reinicia el día 1</div>
           </div>
-          <div class="free-money" id="freeMoneyVal">$0.00</div>
+          <button id="editGoalBtn" class="btn btn-secondary btn-sm">Editar meta</button>
+        </div>
+        <div class="progress-wrap"><div id="goalProgressFill" class="progress-fill"></div></div>
+        <div class="row muted">
+          <span id="goalProgressText">0 / 20 entrenos</span>
+          <span id="goalProgressPct">0%</span>
+        </div>
+      </div>
 
-          <button class="paused-notice hidden" id="pausedNoticeBtn" onclick="goToPausedCommitments()">
-            <span id="pausedNoticeText">⏸ 0 compromisos pausados</span>
-            <span>Ver →</span>
-          </button>
-
-          <div class="mini-stats">
-            <div class="mini-stat">
-              <span class="mini-stat-label">Total</span>
-              <span class="mini-stat-val" id="totalMoneyVal">$0.00</span>
-            </div>
-            <div class="mini-stat">
-              <span class="mini-stat-label">Comprometido</span>
-              <span class="mini-stat-val neg" id="committedMoneyVal">$0.00</span>
-            </div>
-            <div class="mini-stat">
-              <span class="mini-stat-label">Esencial</span>
-              <span class="mini-stat-val purp" id="esencialMiniVal">$0.00</span>
-            </div>
-            <div class="mini-stat">
-              <span class="mini-stat-label">Ahorrado</span>
-              <span class="mini-stat-val pos" id="savedMoneyVal">$0.00</span>
-            </div>
+      <div id="activeWorkoutCard" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="awTitle">Entreno activo</h2>
+            <div class="muted" id="awMeta">00:00 · 0 series listas</div>
           </div>
+          <button id="finishWorkoutBtn" class="btn btn-primary btn-sm" style="width:auto;">Finalizar</button>
         </div>
-
-        <div class="esencial-card">
-          <div class="esencial-info">
-            <div class="esencial-title">Presupuesto esencial</div>
-            <div class="esencial-sub">Despensa y gasolina</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="esencial-amount" id="esencialCardVal">$0.00</span>
-            <button class="btn-small btn-purple" onclick="openModal('esencialBudget')">Ajustar</button>
-          </div>
+        <div class="field">
+          <input id="awNotes" class="input" placeholder="Notas de hoy (energía, molestias, récord...)" />
         </div>
-
-        <div class="actions-grid">
-          <button class="action-btn btn-income" onclick="openModal('income')">
-            <span class="icon">+</span>
-            <span>Ingreso</span>
-          </button>
-          <button class="action-btn btn-expense" onclick="openModal('expense')">
-            <span class="icon">-</span>
-            <span>Gasto</span>
-          </button>
-          <button class="action-btn btn-commit" onclick="openModal('commitment')">
-            <span class="icon">!</span>
-            <span>Compromiso</span>
-          </button>
+        <div id="awExercises"></div>
+        <div class="row-wrap" style="margin-top:10px;">
+          <button id="awAddExBtn" class="btn btn-secondary btn-sm">+ Agregar ejercicio</button>
+          <button id="cancelWorkoutBtn" class="btn btn-danger btn-sm">Cancelar</button>
         </div>
+      </div>
 
-        <div class="section-header">
-          <h2 class="section-title">Compromisos</h2>
+      <div class="card" id="quickStartCard">
+        <div class="card-header">
+          <h2 class="card-title">Iniciar entreno</h2>
+          <button id="startFreeWorkoutBtn" class="btn btn-secondary btn-sm">+ Sesión libre</button>
         </div>
-
-        <div class="subtabs">
-          <button class="subtab-btn active" id="subtab-dated" onclick="setCommitTab('dated')">Con fecha</button>
-          <button class="subtab-btn" id="subtab-undated" onclick="setCommitTab('undated')">Sin fecha</button>
-          <button class="subtab-btn" id="subtab-paused" onclick="setCommitTab('paused')">Pausados (0)</button>
-        </div>
-
-        <div class="list-card" id="commitmentsList"></div>
-      </section>
-
-      <section class="tab-panel" id="tab-accounts">
-        <div class="section-header">
-          <h2 class="section-title">Cuentas y efectivo</h2>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-small btn-secondary" onclick="openModal('transfer')">Transferir</button>
-            <button class="btn-small btn-pay" onclick="openModal('account')">+ Cuenta</button>
-          </div>
-        </div>
-
-        <div class="list-card" id="accountsList"></div>
-      </section>
-
-      <section class="tab-panel" id="tab-history">
-        <div class="section-header">
-          <h2 class="section-title">Historial</h2>
-        </div>
-
-        <div class="filter-bar">
-          <select class="form-control" id="historyMonthFilter" onchange="renderHistory()"></select>
-          <select class="form-control" id="historyTypeFilter" onchange="renderHistory()">
-            <option value="all">Todos los movimientos</option>
-            <option value="income">Ingresos</option>
-            <option value="expense">Gastos variables</option>
-            <option value="esencial">Gastos esenciales</option>
-            <option value="commitment">Pagos compromiso</option>
-            <option value="transfer">Transferencias</option>
-            <option value="adjust">Ajustes / Cuadres</option>
-          </select>
-        </div>
-
-        <div class="list-card" id="historyList"></div>
-      </section>
+        <div id="homeRoutinesList"></div>
+      </div>
     </main>
 
-    <nav class="bottom-nav">
-      <button class="nav-btn" id="nav-accounts" onclick="switchTab('accounts')">
-        <span class="nav-icon">🏦</span>
-        <span>Cuentas</span>
-      </button>
-      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
-        <span class="nav-icon">🏠</span>
-        <span>Inicio</span>
-      </button>
-      <button class="nav-btn" id="nav-history" onclick="switchTab('history')">
-        <span class="nav-icon">🕒</span>
-        <span>Historial</span>
-      </button>
-    </nav>
+    <main id="view-routines" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Mis Rutinas</h2>
+          <button id="newRoutineBtn" class="btn btn-primary btn-sm" style="width:auto;">+ Nueva rutina</button>
+        </div>
+        <div id="routinesList"></div>
+      </div>
+    </main>
+
+    <main id="view-library" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Biblioteca de ejercicios</h2>
+            <div class="muted" id="libCountLabel">0 ejercicios</div>
+          </div>
+          <button id="newCustomExBtn" class="btn btn-primary btn-sm" style="width:auto;">+ Propio</button>
+        </div>
+        <div class="field">
+          <input id="libSearch" class="input" placeholder="Buscar ejercicio (press, sentadilla, plancha...)" />
+        </div>
+        <div id="muscleChips" class="chips"></div>
+        <div id="libraryList"></div>
+      </div>
+    </main>
+
+    <main id="view-history" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Historial de entrenos</h2>
+          <span class="badge badge-accent" id="historyCountBadge">0 sesiones</span>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </main>
   </div>
 
-  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
-    <div class="modal-card" id="modalCard"></div>
+  <div id="restBar" class="hidden">
+    <div>
+      <div class="muted" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;">Descanso</div>
+      <div id="restClock">01:30</div>
+    </div>
+    <div class="row-wrap">
+      <button id="restMinus" class="btn btn-secondary btn-sm">-15s</button>
+      <button id="restPlus" class="btn btn-secondary btn-sm">+15s</button>
+      <button id="restSkip" class="btn btn-danger btn-sm">Listo</button>
+    </div>
   </div>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-view="home"><span class="ico">🔥</span>Hoy</button>
+    <button class="nav-btn" data-view="routines"><span class="ico">📋</span>Rutinas</button>
+    <button class="nav-btn" data-view="library"><span class="ico">🏋️</span>Biblioteca</button>
+    <button class="nav-btn" data-view="history"><span class="ico">📅</span>Historial</button>
+  </nav>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalContent" class="modal"></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
-      getAuth,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
-      signOut,
-      setPersistence,
-      browserLocalPersistence
-    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+      getAuth, setPersistence, browserLocalPersistence,
+      onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import {
-      getFirestore,
-      doc,
-      onSnapshot,
-      setDoc
-    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+      getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc,
+      collection, getDocs, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyCaCjVQv2t12IOVZ2n4reF-QI3ncmxrBd0",
-      authDomain: "finanzas-cd6b3.firebaseapp.com",
-      projectId: "finanzas-cd6b3",
-      storageBucket: "finanzas-cd6b3.firebasestorage.app",
-      messagingSenderId: "789471154591",
-      appId: "1:789471154591:web:64311fd61d53cb99832daa"
-    };
+      apiKey: "AIzaSyAgxYemilx0sVt1gxzBLu9fx96bs05mNmM",
+      authDomain: "gymapp-1f986.firebaseapp.com",
+      projectId: "gymapp-1f986",
+      storageBucket: "gymapp-1f986.firebasestorage.app",
+      messagingSenderId: "456571719784",
+      appId: "1:456571719784:web:b2400a935b527ff02f6bdd"
+    }; //[cite: 2]
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    await setPersistence(auth, browserLocalPersistence);
 
-    const FAMILY_DOC_REF = doc(db, "familia", "datos");
-    const DEVICE_USER_KEY = "finanzas_familia_v4_device_user";
-    const MEMBERS = ["Sebastián", "Mamá", "Papá", "Rubén"];
+    const BASE_EXERCISES = [
+      // PECHO
+      { id: "ch1", name: "Press de banca con barra", muscle: "Pecho", type: "reps", equip: "Barra" },
+      { id: "ch2", name: "Press inclinado con barra", muscle: "Pecho", type: "reps", equip: "Barra" },
+      { id: "ch3", name: "Press declinado con barra", muscle: "Pecho", type: "reps", equip: "Barra" },
+      { id: "ch4", name: "Press de banca con mancuernas", muscle: "Pecho", type: "reps", equip: "Mancuernas" },
+      { id: "ch5", name: "Press inclinado con mancuernas", muscle: "Pecho", type: "reps", equip: "Mancuernas" },
+      { id: "ch6", name: "Press declinado con mancuernas", muscle: "Pecho", type: "reps", equip: "Mancuernas" },
+      { id: "ch7", name: "Press en máquina (Chest Press)", muscle: "Pecho", type: "reps", equip: "Máquina" },
+      { id: "ch8", name: "Press inclinado en máquina", muscle: "Pecho", type: "reps", equip: "Máquina" },
+      { id: "ch9", name: "Press en Smith plano", muscle: "Pecho", type: "reps", equip: "Máquina" },
+      { id: "ch10", name: "Press en Smith inclinado", muscle: "Pecho", type: "reps", equip: "Máquina" },
+      { id: "ch11", name: "Aperturas con mancuernas plano", muscle: "Pecho", type: "reps", equip: "Mancuernas" },
+      { id: "ch12", name: "Aperturas inclinadas con mancuernas", muscle: "Pecho", type: "reps", equip: "Mancuernas" },
+      { id: "ch13", name: "Cruce de poleas alto", muscle: "Pecho", type: "reps", equip: "Polea" },
+      { id: "ch14", name: "Cruce de poleas medio", muscle: "Pecho", type: "reps", equip: "Polea" },
+      { id: "ch15", name: "Cruce de poleas bajo", muscle: "Pecho", type: "reps", equip: "Polea" },
+      { id: "ch16", name: "Pec Deck / Mariposa", muscle: "Pecho", type: "reps", equip: "Máquina" },
+      { id: "ch17", name: "Fondos en paralelas (pecho)", muscle: "Pecho", type: "reps", equip: "Peso corporal" },
+      { id: "ch18", name: "Flexiones / Lagartijas", muscle: "Pecho", type: "reps", equip: "Peso corporal" },
+      { id: "ch19", name: "Flexiones inclinadas", muscle: "Pecho", type: "reps", equip: "Peso corporal" },
+      { id: "ch20", name: "Flexiones declinadas", muscle: "Pecho", type: "reps", equip: "Peso corporal" },
+      { id: "ch21", name: "Pullover con mancuerna", muscle: "Pecho", type: "reps", equip: "Mancuernas" },
+      { id: "ch22", name: "Press Squeeze (mancuernas juntas)", muscle: "Pecho", type: "reps", equip: "Mancuernas" },
+      // ESPALDA
+      { id: "bk1", name: "Dominadas pronas", muscle: "Espalda", type: "reps", equip: "Peso corporal" },
+      { id: "bk2", name: "Dominadas supinas (Chin-ups)", muscle: "Espalda", type: "reps", equip: "Peso corporal" },
+      { id: "bk3", name: "Dominadas neutras", muscle: "Espalda", type: "reps", equip: "Peso corporal" },
+      { id: "bk4", name: "Dominadas asistidas", muscle: "Espalda", type: "reps", equip: "Máquina" },
+      { id: "bk5", name: "Jalón al pecho agarre ancho", muscle: "Espalda", type: "reps", equip: "Polea" },
+      { id: "bk6", name: "Jalón al pecho agarre estrecho / V", muscle: "Espalda", type: "reps", equip: "Polea" },
+      { id: "bk7", name: "Jalón supino", muscle: "Espalda", type: "reps", equip: "Polea" },
+      { id: "bk8", name: "Jalón unilateral en polea", muscle: "Espalda", type: "reps", equip: "Polea" },
+      { id: "bk9", name: "Remo con barra (Pendlay / inclinado)", muscle: "Espalda", type: "reps", equip: "Barra" },
+      { id: "bk10", name: "Remo con mancuerna a una mano", muscle: "Espalda", type: "reps", equip: "Mancuernas" },
+      { id: "bk11", name: "Remo en polea baja (gironda)", muscle: "Espalda", type: "reps", equip: "Polea" },
+      { id: "bk12", name: "Remo en barra T", muscle: "Espalda", type: "reps", equip: "Barra" },
+      { id: "bk13", name: "Remo en máquina con apoyo pecho", muscle: "Espalda", type: "reps", equip: "Máquina" },
+      { id: "bk14", name: "Remo Hammer Strength", muscle: "Espalda", type: "reps", equip: "Máquina" },
+      { id: "bk15", name: "Pullover en polea alta (brazos rectos)", muscle: "Espalda", type: "reps", equip: "Polea" },
+      { id: "bk16", name: "Peso muerto convencional", muscle: "Espalda", type: "reps", equip: "Barra" },
+      { id: "bk17", name: "Peso muerto rack pull", muscle: "Espalda", type: "reps", equip: "Barra" },
+      { id: "bk18", name: "Hiperextensiones lumbares", muscle: "Espalda", type: "reps", equip: "Peso corporal" },
+      { id: "bk19", name: "Encogimientos con barra (trapecio)", muscle: "Espalda", type: "reps", equip: "Barra" },
+      { id: "bk20", name: "Encogimientos con mancuernas", muscle: "Espalda", type: "reps", equip: "Mancuernas" },
+      { id: "bk21", name: "Remo invertido (Australian pull-up)", muscle: "Espalda", type: "reps", equip: "Peso corporal" },
+      { id: "bk22", name: "Face Pull en polea", muscle: "Espalda", type: "reps", equip: "Polea" },
+      // PIERNA
+      { id: "lg1", name: "Sentadilla libre con barra", muscle: "Pierna", type: "reps", equip: "Barra" },
+      { id: "lg2", name: "Sentadilla frontal", muscle: "Pierna", type: "reps", equip: "Barra" },
+      { id: "lg3", name: "Sentadilla Hack", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg4", name: "Sentadilla en Smith", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg5", name: "Sentadilla Goblet", muscle: "Pierna", type: "reps", equip: "Mancuernas" },
+      { id: "lg6", name: "Sentadilla búlgara", muscle: "Pierna", type: "reps", equip: "Mancuernas" },
+      { id: "lg7", name: "Prensa de pierna 45°", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg8", name: "Extensión de cuádriceps", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg9", name: "Peso muerto rumano con barra", muscle: "Pierna", type: "reps", equip: "Barra" },
+      { id: "lg10", name: "Peso muerto rumano con mancuernas", muscle: "Pierna", type: "reps", equip: "Mancuernas" },
+      { id: "lg11", name: "Peso muerto sumo", muscle: "Pierna", type: "reps", equip: "Barra" },
+      { id: "lg12", name: "Curl femoral tumbado", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg13", name: "Curl femoral sentado", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg14", name: "Hip Thrust con barra", muscle: "Pierna", type: "reps", equip: "Barra" },
+      { id: "lg15", name: "Hip Thrust en máquina", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg16", name: "Zancadas / Desplantes caminando", muscle: "Pierna", type: "reps", equip: "Mancuernas" },
+      { id: "lg17", name: "Step-up en cajón", muscle: "Pierna", type: "reps", equip: "Mancuernas" },
+      { id: "lg18", name: "Aductores en máquina", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg19", name: "Abductores en máquina", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg20", name: "Patada de glúteo en polea", muscle: "Pierna", type: "reps", equip: "Polea" },
+      { id: "lg21", name: "Elevación de gemelos de pie", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg22", name: "Elevación de gemelos sentado", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg23", name: "Elevación de gemelos en prensa", muscle: "Pierna", type: "reps", equip: "Máquina" },
+      { id: "lg24", name: "Sentadilla isométrica en pared (Wall Sit)", muscle: "Pierna", type: "time", equip: "Peso corporal" },
+      // HOMBRO
+      { id: "sh1", name: "Press militar con barra de pie", muscle: "Hombro", type: "reps", equip: "Barra" },
+      { id: "sh2", name: "Press militar sentado con mancuernas", muscle: "Hombro", type: "reps", equip: "Mancuernas" },
+      { id: "sh3", name: "Press Arnold", muscle: "Hombro", type: "reps", equip: "Mancuernas" },
+      { id: "sh4", name: "Press de hombro en máquina", muscle: "Hombro", type: "reps", equip: "Máquina" },
+      { id: "sh5", name: "Press de hombro en Smith", muscle: "Hombro", type: "reps", equip: "Máquina" },
+      { id: "sh6", name: "Elevaciones laterales con mancuernas", muscle: "Hombro", type: "reps", equip: "Mancuernas" },
+      { id: "sh7", name: "Elevaciones laterales en polea", muscle: "Hombro", type: "reps", equip: "Polea" },
+      { id: "sh8", name: "Elevaciones laterales en máquina", muscle: "Hombro", type: "reps", equip: "Máquina" },
+      { id: "sh9", name: "Elevaciones frontales con mancuerna", muscle: "Hombro", type: "reps", equip: "Mancuernas" },
+      { id: "sh10", name: "Elevaciones frontales en polea", muscle: "Hombro", type: "reps", equip: "Polea" },
+      { id: "sh11", name: "Pájaros con mancuernas (deltoide post.)", muscle: "Hombro", type: "reps", equip: "Mancuernas" },
+      { id: "sh12", name: "Pájaros en Pec Deck inverso", muscle: "Hombro", type: "reps", equip: "Máquina" },
+      { id: "sh13", name: "Remo al mentón con barra", muscle: "Hombro", type: "reps", equip: "Barra" },
+      { id: "sh14", name: "Remo al mentón en polea", muscle: "Hombro", type: "reps", equip: "Polea" },
+      // BRAZOS
+      { id: "ar1", name: "Curl de bíceps con barra recta", muscle: "Brazos", type: "reps", equip: "Barra" },
+      { id: "ar2", name: "Curl de bíceps con barra Z", muscle: "Brazos", type: "reps", equip: "Barra" },
+      { id: "ar3", name: "Curl alterno con mancuernas", muscle: "Brazos", type: "reps", equip: "Mancuernas" },
+      { id: "ar4", name: "Curl martillo con mancuernas", muscle: "Brazos", type: "reps", equip: "Mancuernas" },
+      { id: "ar5", name: "Curl inclinado con mancuernas", muscle: "Brazos", type: "reps", equip: "Mancuernas" },
+      { id: "ar6", name: "Curl predicador (Scott)", muscle: "Brazos", type: "reps", equip: "Barra" },
+      { id: "ar7", name: "Curl concentrado", muscle: "Brazos", type: "reps", equip: "Mancuernas" },
+      { id: "ar8", name: "Curl en polea baja", muscle: "Brazos", type: "reps", equip: "Polea" },
+      { id: "ar9", name: "Curl bayesiano en polea", muscle: "Brazos", type: "reps", equip: "Polea" },
+      { id: "ar10", name: "Curl martillo con cuerda en polea", muscle: "Brazos", type: "reps", equip: "Polea" },
+      { id: "ar11", name: "Extensión de tríceps en polea con cuerda", muscle: "Brazos", type: "reps", equip: "Polea" },
+      { id: "ar12", name: "Extensión de tríceps en polea con barra", muscle: "Brazos", type: "reps", equip: "Polea" },
+      { id: "ar13", name: "Press francés con barra Z", muscle: "Brazos", type: "reps", equip: "Barra" },
+      { id: "ar14", name: "Extensión sobre cabeza con mancuerna", muscle: "Brazos", type: "reps", equip: "Mancuernas" },
+      { id: "ar15", name: "Extensión sobre cabeza en polea", muscle: "Brazos", type: "reps", equip: "Polea" },
+      { id: "ar16", name: "Fondos en paralelas (tríceps)", muscle: "Brazos", type: "reps", equip: "Peso corporal" },
+      { id: "ar17", name: "Fondos en banco", muscle: "Brazos", type: "reps", equip: "Peso corporal" },
+      { id: "ar18", name: "Patada de tríceps con mancuerna", muscle: "Brazos", type: "reps", equip: "Mancuernas" },
+      { id: "ar19", name: "Press de banca agarre cerrado", muscle: "Brazos", type: "reps", equip: "Barra" },
+      { id: "ar20", name: "Curl de muñeca (antebrazo)", muscle: "Brazos", type: "reps", equip: "Barra" },
+      { id: "ar21", name: "Paseo del granjero (Farmer Walk)", muscle: "Brazos", type: "time", equip: "Mancuernas" },
+      // CORE
+      { id: "co1", name: "Plancha frontal (Plank)", muscle: "Core", type: "time", equip: "Peso corporal" },
+      { id: "co2", name: "Plancha lateral", muscle: "Core", type: "time", equip: "Peso corporal" },
+      { id: "co3", name: "Hollow Hold", muscle: "Core", type: "time", equip: "Peso corporal" },
+      { id: "co4", name: "L-Sit en paralelas", muscle: "Core", type: "time", equip: "Peso corporal" },
+      { id: "co5", name: "Crunch en polea alta", muscle: "Core", type: "reps", equip: "Polea" },
+      { id: "co6", name: "Crunch en máquina", muscle: "Core", type: "reps", equip: "Máquina" },
+      { id: "co7", name: "Crunch tradicional", muscle: "Core", type: "reps", equip: "Peso corporal" },
+      { id: "co8", name: "Elevación de piernas colgado", muscle: "Core", type: "reps", equip: "Peso corporal" },
+      { id: "co9", name: "Elevación de piernas en suelo", muscle: "Core", type: "reps", equip: "Peso corporal" },
+      { id: "co10", name: "Rueda abdominal (Ab Wheel)", muscle: "Core", type: "reps", equip: "Peso corporal" },
+      { id: "co11", name: "Giros rusos (Russian Twist)", muscle: "Core", type: "reps", equip: "Peso corporal" },
+      { id: "co12", name: "Press Pallof en polea", muscle: "Core", type: "reps", equip: "Polea" },
+      { id: "co13", name: "Dead Bug", muscle: "Core", type: "reps", equip: "Peso corporal" },
+      { id: "co14", name: "Mountain Climbers", muscle: "Core", type: "time", equip: "Peso corporal" },
+      { id: "co15", name: "Bicycle Crunch", muscle: "Core", type: "reps", equip: "Peso corporal" },
+      // CARDIO
+      { id: "ca1", name: "Cinta / Caminadora inclinada", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca2", name: "Correr en caminadora", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca3", name: "Bicicleta estática / Spinning", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca4", name: "Elíptica", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca5", name: "Escaladora (StairMaster)", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca6", name: "Remo ergómetro", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca7", name: "Salto de cuerda", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca8", name: "Burpees", muscle: "Cardio", type: "reps", equip: "Peso corporal" },
+      { id: "ca9", name: "Battle Ropes (cuerdas)", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca10", name: "Sled Push (empuje de trineo)", muscle: "Cardio", type: "time", equip: "Cardio" },
+      { id: "ca11", name: "Saltos al cajón (Box Jumps)", muscle: "Cardio", type: "reps", equip: "Peso corporal" },
+      { id: "ca12", name: "Assault Bike", muscle: "Cardio", type: "time", equip: "Cardio" },
+    ];
 
-    let activeCommitSubtab = "dated";
-    let isSubmitting = false;
-    let unsubscribeDoc = null;
-    let syncTimer = null;
+    const MUSCLES = ["Todos", "Pecho", "Espalda", "Pierna", "Hombro", "Brazos", "Core", "Cardio"];
 
-    function todayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
+    let currentUser = null;
+    let isSignupMode = false;
+    let unit = localStorage.getItem("ironlog_unit") || "kg";
+    let monthlyGoal = 20;
+    let customExercises = [];
+    let routines = [];
+    let history = [];
+    let lastMarks = {};
+    let activeWorkout = null;
+    let selectedMuscle = "Todos";
 
-    function currentMonthStr() {
-      return todayISO().slice(0, 7);
-    }
+    let workoutElapsedTimer = null;
+    let restTimer = null;
+    let restRemaining = 0;
+    let setTimerInterval = null;
+    let activeSetTimerKey = null;
 
-    function formatDMY(isoDate) {
-      if (!isoDate || typeof isoDate !== "string") return "";
-      const parts = isoDate.slice(0, 10).split("-");
-      if (parts.length !== 3) return isoDate;
-      const [y, m, d] = parts;
-      return `${d}/${m}/${y}`;
-    }
-
-    function daysBetweenISO(fromISO, toISO) {
-      if (!fromISO || !toISO) return null;
-      const [fy, fm, fd] = fromISO.split("-").map(Number);
-      const [ty, tm, td] = toISO.split("-").map(Number);
-      const a = Date.UTC(fy, fm - 1, fd);
-      const b = Date.UTC(ty, tm - 1, td);
-      return Math.round((b - a) / 86400000);
-    }
-
-    function getRecentMonths(count = 3) {
-      const list = [];
-      const now = new Date();
-      for (let i = 0; i < count; i++) {
-        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        const label = d.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
-        list.push({ ym, label: label.charAt(0).toUpperCase() + label.slice(1) });
-      }
-      return list;
-    }
-
-    function buildDateInMonth(year, monthIndex0, day) {
-      const safeDay = Math.max(1, Math.min(28, Number(day || 1)));
-      const lastDay = new Date(year, monthIndex0 + 1, 0).getDate();
-      const finalDay = Math.min(safeDay, lastDay);
-      const dt = new Date(year, monthIndex0, finalDay);
-      const ty = dt.getFullYear();
-      const tm = String(dt.getMonth() + 1).padStart(2, "0");
-      const td = String(dt.getDate()).padStart(2, "0");
-      return `${ty}-${tm}-${td}`;
-    }
-
-    function addMonthsISO(dateStr, monthsToAdd) {
-      const base = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : todayISO();
-      const [y, m, d] = base.split("-").map(Number);
-      const lastDay = new Date(y, m - 1 + monthsToAdd + 1, 0).getDate();
-      const safeDay = Math.min(d, lastDay);
-      const target = new Date(y, m - 1 + monthsToAdd, safeDay);
-      const ty = target.getFullYear();
-      const tm = String(target.getMonth() + 1).padStart(2, "0");
-      const td = String(target.getDate()).padStart(2, "0");
-      return `${ty}-${tm}-${td}`;
-    }
-
-    function computeNextCycleDate(anchorDate, periodMonths, curToday) {
-      const period = Math.max(1, Number(periodMonths || 1));
-      let candidate = addMonthsISO(anchorDate, period);
-      let guard = 0;
-      while (candidate <= curToday && guard < 24) {
-        candidate = addMonthsISO(candidate, period);
-        guard++;
-      }
-      return candidate;
-    }
-
-    // Calcula el ciclo de facturación y fecha límite de pago de una tarjeta de crédito
-    // offsetMonths: 0 para el ciclo actual, 1 para el siguiente mes de corte, etc.
-    function getCreditCardCycleInfo(acc, refDateISO = todayISO(), offsetMonths = 0) {
-      const cutDay = Math.max(1, Math.min(28, Number(acc.cutDay || 15)));
-      const dueDay = Math.max(1, Math.min(28, Number(acc.dueDay || 5)));
-      const [y, m, d] = refDateISO.split("-").map(Number);
-      const mIdx = m - 1;
-
-      let baseCutMonthOffset;
-      let dueMonthOffset;
-      if (d <= cutDay) {
-        baseCutMonthOffset = 0;
-        dueMonthOffset = dueDay > cutDay ? 0 : 1;
-      } else {
-        baseCutMonthOffset = 1;
-        dueMonthOffset = dueDay > cutDay ? 1 : 2;
-      }
-
-      const cutDate = buildDateInMonth(y, mIdx + baseCutMonthOffset + offsetMonths, cutDay);
-      const dueDate = buildDateInMonth(y, mIdx + dueMonthOffset + offsetMonths, dueDay);
-
-      return {
-        cycleId: `${acc.id}-cut-${cutDate}`,
-        cutDate,
-        dueDate
-      };
-    }
-
-    function formatMoney(num) {
-      return new Intl.NumberFormat("es-MX", {
-        style: "currency",
-        currency: "MXN",
-        maximumFractionDigits: 2
-      }).format(Number(num) || 0);
-    }
-
-    function formatDayHeader(isoDate) {
-      const [y, m, d] = isoDate.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      const weekday = dt.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "");
-      return `${weekday.charAt(0).toUpperCase() + weekday.slice(1)}, ${formatDMY(isoDate)}`;
-    }
-
-    function defaultState() {
-      return {
-        familyMembers: [...MEMBERS],
-        esencialBudget: 0,
-        accounts: [],
-        commitments: [],
-        history: []
-      };
-    }
-
-    let state = defaultState();
-    let deviceUser = loadDeviceUser();
-
-    function loadDeviceUser() {
+    const $ = (id) => document.getElementById(id);
+    const allExercises = () => [...BASE_EXERCISES, ...customExercises];
+    const fmtDate = (d = new Date()) => `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
+    const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+    const fmtClock = (sec) => `${String(Math.floor(Math.max(0,sec)/60)).padStart(2,"0")}:${String(Math.floor(Math.max(0,sec)%60)).padStart(2,"0")}`;
+    const toast = (msg) => {
+      const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2400);
+    };
+    const buzzAndBeep = () => {
+      try { if (navigator.vibrate) navigator.vibrate([220, 100, 220]); } catch {}
       try {
-        const saved = localStorage.getItem(DEVICE_USER_KEY);
-        return MEMBERS.includes(saved) ? saved : "Sebastián";
-      } catch {
-        return "Sebastián";
-      }
-    }
-
-    function saveDeviceUser(name) {
-      deviceUser = MEMBERS.includes(name) ? name : "Sebastián";
-      try {
-        localStorage.setItem(DEVICE_USER_KEY, deviceUser);
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 880; gain.gain.value = 0.08;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.18);
       } catch {}
-    }
+    };
 
-    function refreshRecurringCommitments() {
-      const curMonth = currentMonthStr();
-      const curToday = todayISO();
-      let changed = false;
-      const renewedTitles = [];
-
-      state.commitments = (state.commitments || []).map((c) => {
-        if (c.paused || c.kind !== "recurring" || !c.paid) return c;
-
-        const period = Math.max(1, Number(c.periodMonths || 1));
-        const paidCycle = c.lastPaidCycle || "";
-        const nextDue = c.nextCycleDate || "";
-
-        const reachedNextDate = Boolean(nextDue && curToday >= nextDue);
-        const reachedNewMonth = !nextDue && period === 1 && paidCycle && paidCycle < curMonth;
-
-        if (reachedNextDate || reachedNewMonth) {
-          changed = true;
-          renewedTitles.push(c.title);
-          const revivedDue = c.hasDate
-            ? (nextDue || `${curMonth}-${(c.dueDate || "01").slice(8, 10)}`)
-            : "";
-
-          return {
-            ...c,
-            paid: false,
-            dueDate: revivedDue,
-            nextCycleDate: null
+    function rebuildLastMarks() {
+      lastMarks = {};
+      for (const w of history) {
+        for (const ex of (w.exercises || [])) {
+          if (lastMarks[ex.name]) continue;
+          const doneSets = (ex.sets || []).filter(s => s.done);
+          if (!doneSets.length) continue;
+          const best = doneSets[doneSets.length - 1];
+          lastMarks[ex.name] = {
+            type: ex.type, weight: best.weight || 0, reps: best.reps || 0, seconds: best.seconds || 0, date: w.date
           };
         }
-        return c;
-      });
-
-      return { changed, renewedTitles };
-    }
-
-    async function persistState(customToast = null) {
-      const { renewedTitles } = refreshRecurringCommitments();
-      await setDoc(FAMILY_DOC_REF, {
-        familyMembers: [...MEMBERS],
-        esencialBudget: Number(state.esencialBudget || 0),
-        accounts: state.accounts || [],
-        commitments: state.commitments || [],
-        history: state.history || [],
-        updatedAt: new Date().toISOString()
-      });
-      if (customToast) {
-        showFeedback(customToast.message, customToast.variant || "ok");
-      } else if (renewedTitles.length) {
-        showFeedback(`✓ Nuevo ciclo: ${renewedTitles.join(", ")}`, "warn");
       }
     }
 
-    async function syncTick(notifyRenewals = false) {
-      if (!auth.currentUser) return;
-      const { changed, renewedTitles } = refreshRecurringCommitments();
-      if (changed) {
-        await persistState(
-          notifyRenewals && renewedTitles.length
-            ? { message: `✓ Nuevo ciclo de compromiso: ${renewedTitles.join(", ")}`, variant: "warn" }
-            : null
-        );
+    $("authToggleBtn").addEventListener("click", () => {
+      isSignupMode = !isSignupMode;
+      $("authSubmitBtn").textContent = isSignupMode ? "Crear cuenta" : "Iniciar sesión";
+      $("authToggleText").textContent = isSignupMode ? "¿Ya tienes cuenta?" : "¿Primera vez?";
+      $("authToggleBtn").textContent = isSignupMode ? "Iniciar sesión" : "Crear cuenta";
+      $("authError").textContent = "";
+    });
+
+    $("authSubmitBtn").addEventListener("click", async () => {
+      const email = $("authEmail").value.trim();
+      const pass = $("authPass").value;
+      $("authError").textContent = "";
+      if (!email || !pass) return ($("authError").textContent = "Completa correo y contraseña.");
+      try {
+        if (isSignupMode) await createUserWithEmailAndPassword(auth, email, pass);
+        else await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        $("authError").textContent = e.code === "auth/invalid-credential" ? "Correo o contraseña incorrectos." : e.message;
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        $("authScreen").classList.add("hidden");
+        $("appShell").classList.remove("hidden");
+        $("bottomNav").classList.remove("hidden");
+        $("unitToggle").textContent = unit;
+        await loadAllData();
+        renderAll();
       } else {
-        renderHeader();
+        $("authScreen").classList.remove("hidden");
+        $("appShell").classList.add("hidden");
+        $("bottomNav").classList.add("hidden");
+        stopRestTimer();
       }
+    });
+
+    const uDoc = (...p) => doc(db, "users", currentUser.uid, ...p);
+    const uCol = (name) => collection(db, "users", currentUser.uid, name);
+
+    async function loadAllData() {
+      const settingsSnap = await getDoc(uDoc("meta", "settings"));
+      if (settingsSnap.exists() && settingsSnap.data().monthlyGoal) monthlyGoal = Number(settingsSnap.data().monthlyGoal);
+      const exSnap = await getDocs(uCol("custom_exercises"));
+      customExercises = exSnap.docs.map(d => ({ id: d.id, ...d.data(), custom: true }));
+      const rtSnap = await getDocs(uCol("routines"));
+      routines = rtSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const hiSnap = await getDocs(query(uCol("workouts"), orderBy("createdAt", "desc")));
+      history = hiSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      rebuildLastMarks();
     }
 
-    function showFeedback(message, variant = "ok") {
-      const banner = document.getElementById("feedbackBanner");
-      const textEl = document.getElementById("feedbackText");
-      banner.classList.remove("warn", "purple", "show");
-      void banner.offsetWidth;
-      if (variant === "warn") banner.classList.add("warn");
-      if (variant === "purple") banner.classList.add("purple");
-
-      textEl.textContent = message;
-      banner.classList.add("show");
-      clearTimeout(window.__fbTimer);
-      window.__fbTimer = setTimeout(() => hideFeedback(), 4000);
-    }
-
-    function hideFeedback() {
-      document.getElementById("feedbackBanner")?.classList.remove("show");
-    }
-
-    function flashAmounts() {
-      ["freeMoneyVal", "esencialCardVal", "totalMoneyVal", "committedMoneyVal", "savedMoneyVal"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.remove("flash-anim");
-        void el.offsetWidth;
-        el.classList.add("flash-anim");
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const view = btn.dataset.view;
+        ["home", "routines", "library", "history"].forEach(v => $(`view-${v}`).classList.toggle("hidden", v !== view));
       });
-    }
+    });
 
-    function renderHeader() {
-      const now = new Date();
-      const weekday = now.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "");
-      const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-      document.getElementById("currentDateText").textContent = `${capWeekday}, ${formatDMY(todayISO())}`;
-      document.getElementById("activeUserLabel").textContent = deviceUser;
-    }
+    $("unitToggle").addEventListener("click", () => {
+      unit = unit === "kg" ? "lb" : "kg";
+      localStorage.setItem("ironlog_unit", unit);
+      $("unitToggle").textContent = unit;
+      renderStats();
+      if (activeWorkout) renderActiveWorkout();
+    });
 
-    function populateMonthFilter() {
-      const sel = document.getElementById("historyMonthFilter");
-      const prev = sel.value;
-      const recent = getRecentMonths(3);
-      sel.innerHTML = recent
-        .map((m, idx) => `<option value="${m.ym}">${m.label}${idx === 0 ? " (Actual)" : ""}</option>`)
-        .join("");
-      if (prev && recent.some((m) => m.ym === prev)) {
-        sel.value = prev;
+    function calcStreak() {
+      const uniqueDates = new Set(history.map(w => w.date));
+      let streak = 0;
+      const d = new Date();
+      while (true) {
+        const key = fmtDate(d);
+        if (uniqueDates.has(key)) { streak++; d.setDate(d.getDate() - 1); }
+        else if (streak === 0) { d.setDate(d.getDate() - 1); if (uniqueDates.has(fmtDate(d))) continue; break; }
+        else break;
       }
+      return streak;
     }
 
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-      document.getElementById(`tab-${tabName}`).classList.add("active");
-      document.getElementById(`nav-${tabName}`).classList.add("active");
-      renderAll();
-    }
-
-    function setCommitTab(tab) {
-      activeCommitSubtab = tab;
-      document.getElementById("subtab-dated").classList.toggle("active", tab === "dated");
-      document.getElementById("subtab-undated").classList.toggle("active", tab === "undated");
-      document.getElementById("subtab-paused").classList.toggle("active", tab === "paused");
-      renderCommitments();
-    }
-
-    function goToPausedCommitments() {
-      setCommitTab("paused");
-      document.getElementById("subtab-paused")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
-    function computeSummary() {
-      const totalMoney = (state.accounts || [])
-        .filter((a) => a.type !== "credit")
-        .reduce((acc, a) => acc + Number(a.balance || 0), 0);
-
-      const savedMoney = (state.accounts || [])
-        .filter((a) => a.type === "savings")
-        .reduce((acc, a) => acc + Number(a.balance || 0), 0);
-
-      const currentM = currentMonthStr();
-      const pausedCommitments = (state.commitments || []).filter((c) => Boolean(c.paused));
-      const pausedMoney = pausedCommitments.reduce((acc, c) => acc + Number(c.amount || 0), 0);
-
-      const pendingCommitments = (state.commitments || []).filter((c) => {
-        if (c.paused || c.paid) return false;
-        if (!c.hasDate) return true;
-        return (c.dueDate || "").slice(0, 7) <= currentM;
-      });
-
-      const committedMoney = pendingCommitments.reduce((acc, c) => acc + Number(c.amount || 0), 0);
-      const esencialProtected = Math.max(0, Number(state.esencialBudget || 0));
-      const freeMoney = totalMoney - savedMoney - committedMoney - esencialProtected;
-
-      return {
-        totalMoney,
-        savedMoney,
-        committedMoney,
-        esencialProtected,
-        freeMoney,
-        pendingCount: pendingCommitments.length,
-        pausedCount: pausedCommitments.length,
-        pausedMoney
+    function renderStats() {
+      const mk = monthKey();
+      const todayStr = fmtDate();
+      const uniqueMonthDays = new Set(history.filter(w => w.monthKey === mk).map(w => w.date)).size;
+      let todayVol = 0, todayEx = 0;
+      const sumWorkout = (w) => {
+        for (const ex of (w.exercises || [])) {
+          const done = (ex.sets || []).filter(s => s.done);
+          if (done.length) todayEx++;
+          if (ex.type === "reps") done.forEach(s => todayVol += (Number(s.weight) || 0) * (Number(s.reps) || 0));
+        }
       };
+      history.filter(w => w.date === todayStr).forEach(sumWorkout);
+      if (activeWorkout) sumWorkout(activeWorkout);
+
+      $("statMonthDays").textContent = uniqueMonthDays;
+      $("statMonthGoalSub").textContent = `Meta: ${monthlyGoal} días`;
+      $("statStreak").textContent = calcStreak();
+      $("statTodayVol").textContent = Math.round(todayVol).toLocaleString("es-MX");
+      $("statTodayVolUnit").textContent = `${unit} levantados`;
+      $("statTodayEx").textContent = todayEx;
+
+      const pct = Math.min(100, Math.round((uniqueMonthDays / Math.max(1, monthlyGoal)) * 100));
+      $("goalProgressFill").style.width = `${pct}%`;
+      $("goalProgressText").textContent = `${uniqueMonthDays} / ${monthlyGoal} días entrenados`;
+      $("goalProgressPct").textContent = `${pct}%`;
+      $("goalMonthLabel").textContent = `Mes actual (${mk}) · se reinicia el día 1`;
     }
 
-    function renderDashboard() {
-      const {
-        totalMoney,
-        savedMoney,
-        committedMoney,
-        esencialProtected,
-        freeMoney,
-        pendingCount,
-        pausedCount,
-        pausedMoney
-      } = computeSummary();
-
-      const freeEl = document.getElementById("freeMoneyVal");
-      freeEl.textContent = formatMoney(freeMoney);
-      freeEl.classList.toggle("negative", freeMoney < 0);
-
-      const badgeEl = document.getElementById("dueBadgeVal");
-      badgeEl.textContent = pendingCount === 1 ? "1 pendiente" : `${pendingCount} pendientes`;
-
-      const pausedNoticeBtn = document.getElementById("pausedNoticeBtn");
-      const pausedNoticeText = document.getElementById("pausedNoticeText");
-      if (pausedCount > 0) {
-        pausedNoticeBtn.classList.remove("hidden");
-        pausedNoticeText.textContent =
-          pausedCount === 1
-            ? `⏸ 1 compromiso pausado (${formatMoney(pausedMoney)})`
-            : `⏸ ${pausedCount} compromisos pausados (${formatMoney(pausedMoney)})`;
-      } else {
-        pausedNoticeBtn.classList.add("hidden");
-      }
-
-      const subtabPaused = document.getElementById("subtab-paused");
-      if (subtabPaused) {
-        subtabPaused.textContent = `Pausados (${pausedCount})`;
-      }
-
-      document.getElementById("totalMoneyVal").textContent = formatMoney(totalMoney);
-      document.getElementById("committedMoneyVal").textContent = formatMoney(committedMoney);
-      document.getElementById("esencialMiniVal").textContent = formatMoney(esencialProtected);
-      document.getElementById("savedMoneyVal").textContent = formatMoney(savedMoney);
-      document.getElementById("esencialCardVal").textContent = formatMoney(esencialProtected);
-
-      renderCommitments();
-    }
-
-    function renderCommitments() {
-      const listEl = document.getElementById("commitmentsList");
-      const curToday = todayISO();
-
-      let filtered = [];
-      if (activeCommitSubtab === "paused") {
-        filtered = (state.commitments || []).filter((c) => Boolean(c.paused));
-      } else {
-        filtered = (state.commitments || []).filter(
-          (c) => !c.paused && (activeCommitSubtab === "dated" ? Boolean(c.hasDate) : !c.hasDate)
-        );
-      }
-
-      const sorted = [...filtered].sort((a, b) => {
-        if (a.paid !== b.paid) return a.paid ? 1 : -1;
-        if (a.hasDate && b.hasDate) return (a.dueDate || "").localeCompare(b.dueDate || "");
-        if (a.hasDate !== b.hasDate) return a.hasDate ? -1 : 1;
-        return 0;
-      });
-
-      if (!sorted.length) {
-        const emptyText =
-          activeCommitSubtab === "paused"
-            ? "No hay compromisos pausados."
-            : `No hay compromisos ${activeCommitSubtab === "dated" ? "con fecha" : "sin fecha"}.`;
-        listEl.innerHTML = `<div class="empty-state">${emptyText}</div>`;
-        return;
-      }
-
-      listEl.innerHTML = sorted
-        .map((c) => {
-          const msiPart = Number(c.msiSum || 0);
-          const normalPart = Number(c.normalSum || 0);
-          const hasBreakdown = c.isCardCycle && (msiPart > 0 || normalPart > 0) && msiPart > 0 && normalPart > 0;
-
-          const kindText = c.isCardCycle
-            ? `Corte ${formatDMY(c.cutDate || c.dueDate)}`
-            : c.kind === "recurring"
-            ? `Cada ${c.periodMonths || 1} mes(es)`
-            : "Puntual";
-
-          const diffDays = !c.paused && !c.paid && c.hasDate && c.dueDate
-            ? daysBetweenISO(curToday, c.dueDate)
-            : null;
-
-          const isOverdue = diffDays !== null && diffDays < 0;
-          const isDueToday = diffDays === 0;
-          const isDueSoon = diffDays !== null && diffDays > 0 && diffDays <= 3;
-
-          const urgencyBadge = isOverdue
-            ? `<span class="pill pill-due">Vencido</span>`
-            : isDueToday
-            ? `<span class="pill pill-due">Vence hoy</span>`
-            : isDueSoon
-            ? `<span class="pill pill-soon">${diffDays === 1 ? "Vence mañana" : `Vence en ${diffDays}d`}</span>`
-            : "";
-
-          const dateText = c.hasDate ? `Pago: ${formatDMY(c.dueDate)}` : "Sin fecha fija";
-          const breakdownText = hasBreakdown
-            ? `<span>• MSI ${formatMoney(msiPart)} + Corte ${formatMoney(normalPart)}</span>`
-            : "";
-
-          return `
-            <div class="item-row ${c.paid ? "paid-row" : ""} ${c.paused ? "paused-row" : ""}">
-              <div class="item-main">
-                <div class="item-title">${escapeHtml(c.title)}</div>
-                <div class="item-meta">
-                  ${c.paused ? `<span class="pill pill-paused">Pausado</span>` : ""}
-                  ${!c.paused && c.paid ? `<span class="pill pill-paid">Pagado</span>` : ""}
-                  ${urgencyBadge}
-                  <span>${kindText}</span>
-                  <span>• ${dateText}</span>
-                  ${breakdownText}
-                </div>
-              </div>
-              <div class="item-right">
-                <div class="item-amount">${formatMoney(c.amount)}</div>
-                <div class="btn-row-actions">
-                  ${
-                    c.paused
-                      ? `<button class="btn-small btn-pay" onclick="resumeCommitment('${c.id}')">▶ Activar</button>`
-                      : !c.paid
-                      ? `<button class="btn-small btn-pay" onclick="openModal('payCommitment', { id: '${c.id}' })">Pagar</button>
-                         <button class="btn-small btn-warn" onclick="pauseCommitment('${c.id}')" title="Pausar compromiso">⏸</button>`
-                      : `<button class="btn-small btn-secondary" onclick="undoPayCommitment('${c.id}')">Deshacer</button>`
-                  }
-                  <button class="btn-small btn-secondary" onclick="openModal('editCommitment', { id: '${c.id}' })" title="Editar">✎</button>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderAccounts() {
-      const listEl = document.getElementById("accountsList");
-      if (!state.accounts || !state.accounts.length) {
-        listEl.innerHTML = `<div class="empty-state">Aún no hay cuentas registradas. Toca <strong>+ Cuenta</strong> para agregar la primera.</div>`;
-        return;
-      }
-
-      const typeLabel = {
-        cash: "Efectivo",
-        bank: "Cuenta / Banco",
-        savings: "Ahorro (protegido)",
-        credit: "Tarjeta de crédito"
+    $("editGoalBtn").addEventListener("click", () => {
+      openModal(`
+        <h3 style="margin-top:0;">Meta mensual de entrenos</h3>
+        <div class="field"><label>Días objetivo por mes</label><input id="goalInput" class="input" type="number" min="1" max="31" value="${monthlyGoal}" /></div>
+        <button id="saveGoalBtn" class="btn btn-primary">Guardar meta</button>
+      `);
+      $("saveGoalBtn").onclick = async () => {
+        const val = Math.max(1, Math.min(31, Number($("goalInput").value) || 20));
+        monthlyGoal = val;
+        await setDoc(uDoc("meta", "settings"), { monthlyGoal: val }, { merge: true });
+        closeModal(); renderStats(); toast("Meta actualizada");
       };
+    });
 
-      listEl.innerHTML = state.accounts
-        .map((a) => {
-          if (a.type === "credit") {
-            const debt = Number(a.balance || 0);
-            const limit = Number(a.creditLimit || 0);
-            const available = limit > 0 ? Math.max(0, limit - debt) : null;
-            const cutD = Number(a.cutDay || 15);
-            const dueD = Number(a.dueDay || 5);
+    function renderRoutines() {
+      const html = routines.length ? routines.map(r => `
+        <div class="routine-item">
+          <div class="row">
+            <div><strong>${r.name}</strong><div class="muted">${(r.exercises || []).length} ejercicios${r.notes ? " · " + r.notes : ""}</div></div>
+            <button class="btn btn-primary btn-sm" style="width:auto;" data-start-rt="${r.id}">Entrenar</button>
+          </div>
+          <div class="row-wrap" style="margin-top:8px;">
+            <button class="btn btn-secondary btn-sm" data-edit-rt="${r.id}">Editar</button>
+            <button class="btn btn-danger btn-sm" data-del-rt="${r.id}">Eliminar</button>
+          </div>
+        </div>
+      `).join("") : `<div class="muted">Aún no tienes rutinas. Crea tu primera rutina.</div>`;
 
-            return `
-              <div class="item-row">
-                <div class="item-main">
-                  <div class="item-title">${escapeHtml(a.name)}</div>
-                  <div class="item-meta">
-                    <span class="pill pill-credit">Crédito</span>
-                    <span>Corte día ${cutD} • Pago día ${dueD}</span>
-                    ${available !== null ? `<span>• Disp: ${formatMoney(available)}</span>` : ""}
-                  </div>
+      $("routinesList").innerHTML = html;
+      $("homeRoutinesList").innerHTML = routines.length ? routines.map(r => `
+        <div class="routine-item row">
+          <div><strong>${r.name}</strong><div class="muted">${(r.exercises || []).length} ejercicios</div></div>
+          <button class="btn btn-primary btn-sm" style="width:auto;" data-start-rt="${r.id}">Iniciar</button>
+        </div>
+      `).join("") : `<div class="muted">Crea una rutina en <b>Rutinas</b> o inicia una sesión libre.</div>`;
+
+      document.querySelectorAll("[data-start-rt]").forEach(b => b.onclick = () => startWorkout(routines.find(x => x.id === b.dataset.startRt)));
+      document.querySelectorAll("[data-edit-rt]").forEach(b => b.onclick = () => openRoutineModal(routines.find(x => x.id === b.dataset.editRt)));
+      document.querySelectorAll("[data-del-rt]").forEach(b => b.onclick = async () => {
+        if (!confirm("¿Eliminar esta rutina?")) return;
+        await deleteDoc(uDoc("routines", b.dataset.delRt));
+        routines = routines.filter(x => x.id !== b.dataset.delRt);
+        renderRoutines(); toast("Rutina eliminada");
+      });
+    }
+
+    $("newRoutineBtn").addEventListener("click", () => openRoutineModal(null));
+
+    function openRoutineModal(existing) {
+      let draftEx = existing ? JSON.parse(JSON.stringify(existing.exercises || [])) : [];
+      const draw = () => {
+        openModal(`
+          <div class="row" style="margin-bottom:10px;">
+            <h3 style="margin:0;">${existing ? "Editar rutina" : "Nueva rutina"}</h3>
+            <button class="btn btn-secondary btn-sm" id="closeModalBtn">Cerrar</button>
+          </div>
+          <div class="field"><label>Nombre</label><input id="rtName" class="input" value="${existing?.name || ""}" placeholder="Ej. Empuje A" /></div>
+          <div class="field"><label>Notas</label><input id="rtNotes" class="input" value="${existing?.notes || ""}" placeholder="Opcional" /></div>
+          <div class="row" style="margin:12px 0 8px;">
+            <strong>Ejercicios (${draftEx.length})</strong>
+            <button class="btn btn-secondary btn-sm" id="rtAddExBtn">+ Agregar</button>
+          </div>
+          <div>
+            ${draftEx.map((ex, i) => `
+              <div class="exercise-card">
+                <div class="row" style="margin-bottom:8px;"><strong>${ex.name}</strong><button class="btn btn-danger btn-sm" data-rm="${i}">✕</button></div>
+                <div class="row-wrap">
+                  <select class="select" style="width:120px;padding:7px;" data-type="${i}">
+                    <option value="reps" ${ex.type === "reps" ? "selected" : ""}>Reps</option>
+                    <option value="time" ${ex.type === "time" ? "selected" : ""}>Tiempo</option>
+                  </select>
+                  <input class="input" style="width:76px;padding:7px;" type="number" min="1" data-sets="${i}" value="${ex.sets || 3}" />
+                  <input class="input" style="width:92px;padding:7px;" type="number" min="1" data-target="${i}" value="${ex.target || (ex.type === "time" ? 45 : 10)}" />
+                  <input class="input" style="width:86px;padding:7px;" type="number" min="0" data-rest="${i}" value="${ex.restSec ?? 90}" />
                 </div>
-                <div class="item-right">
-                  <div class="item-amount ${debt > 0 ? "neg" : ""}">Por pagar: ${formatMoney(debt)}</div>
-                  <div class="btn-row-actions">
-                    <button class="btn-small btn-secondary" onclick="openModal('adjustAccount', { id: '${a.id}' })">Cuadrar</button>
-                    <button class="btn-small btn-secondary" onclick="openModal('editAccount', { id: '${a.id}' })" title="Editar cuenta">✎</button>
-                  </div>
-                </div>
+                <div class="muted" style="font-size:0.72rem;margin-top:4px;">Tipo · Series · Meta (${ex.type === "time" ? "seg" : "reps"}) · Descanso (seg)</div>
               </div>
-            `;
+            `).join("")}
+          </div>
+          <button id="saveRtBtn" class="btn btn-primary" style="margin-top:10px;">Guardar rutina</button>
+        `);
+        $("closeModalBtn").onclick = closeModal;
+        $("rtAddExBtn").onclick = () => {
+          const tempName = $("rtName").value, tempNotes = $("rtNotes").value;
+          openExercisePicker((chosen) => {
+            draftEx.push({ name: chosen.name, muscle: chosen.muscle, type: chosen.type || "reps", sets: 3, target: chosen.type === "time" ? 45 : 10, restSec: 90 });
+            openRoutineModal({ id: existing?.id, name: tempName, notes: tempNotes, exercises: draftEx });
+          });
+        };
+        document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { draftEx.splice(+b.dataset.rm, 1); draw(); });
+        document.querySelectorAll("[data-type]").forEach(el => el.onchange = () => { draftEx[+el.dataset.type].type = el.value; draw(); });
+        document.querySelectorAll("[data-sets]").forEach(el => el.oninput = () => draftEx[+el.dataset.sets].sets = Math.max(1, +el.value || 1));
+        document.querySelectorAll("[data-target]").forEach(el => el.oninput = () => draftEx[+el.dataset.target].target = +el.value || 10);
+        document.querySelectorAll("[data-rest]").forEach(el => el.oninput = () => draftEx[+el.dataset.rest].restSec = Math.max(0, +el.value || 0));
+        $("saveRtBtn").onclick = async () => {
+          const name = $("rtName").value.trim();
+          if (!name) return toast("Ponle nombre a la rutina");
+          const payload = { name, notes: $("rtNotes").value.trim(), exercises: draftEx };
+          if (existing?.id) {
+            await setDoc(uDoc("routines", existing.id), payload, { merge: true });
+            const idx = routines.findIndex(r => r.id === existing.id);
+            if (idx >= 0) routines[idx] = { id: existing.id, ...payload };
+          } else {
+            const ref = await addDoc(uCol("routines"), payload);
+            routines.push({ id: ref.id, ...payload });
           }
-
-          return `
-            <div class="item-row">
-              <div class="item-main">
-                <div class="item-title">${escapeHtml(a.name)}</div>
-                <div class="item-meta">
-                  ${a.type === "savings" ? `<span class="pill pill-ahorro">Ahorro</span>` : ""}
-                  <span>${typeLabel[a.type] || a.type}</span>
-                </div>
-              </div>
-              <div class="item-right">
-                <div class="item-amount ${a.type === "savings" ? "pos" : ""}">${formatMoney(a.balance)}</div>
-                <div class="btn-row-actions">
-                  <button class="btn-small btn-secondary" onclick="openModal('adjustAccount', { id: '${a.id}' })">Cuadrar</button>
-                  <button class="btn-small btn-secondary" onclick="openModal('editAccount', { id: '${a.id}' })" title="Editar cuenta">✎</button>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
+          closeModal(); renderRoutines(); toast("Rutina guardada");
+        };
+      };
+      draw();
     }
 
-    function canUndoHistoryItem(h) {
-      if (!h || !h.id) return false;
-      if (h.type === "income" && h.accountId) return true;
-      if ((h.type === "expense" || h.type === "esencial") && h.accountId) return true;
-      if (h.type === "transfer" && h.fromAccountId && h.toAccountId) return true;
-      return false;
+    $("startFreeWorkoutBtn").addEventListener("click", () => startWorkout({ name: "Sesión libre", exercises: [] }));
+
+    function startWorkout(routine) {
+      activeWorkout = {
+        routineId: routine.id || null,
+        routineName: routine.name || "Entreno",
+        startedAt: Date.now(),
+        notes: "",
+        exercises: (routine.exercises || []).map(ex => {
+          const last = lastMarks[ex.name];
+          return {
+            name: ex.name, muscle: ex.muscle || "", type: ex.type || "reps", restSec: ex.restSec ?? 90,
+            sets: Array.from({ length: ex.sets || 3 }, () => ({
+              weight: last?.weight || "",
+              reps: ex.type === "reps" ? (last?.reps || ex.target || 10) : 0,
+              seconds: ex.type === "time" ? (last?.seconds || ex.target || 45) : 0,
+              done: false
+            }))
+          };
+        })
+      };
+      $("awTitle").textContent = activeWorkout.routineName;
+      $("awNotes").value = "";
+      $("activeWorkoutCard").classList.remove("hidden");
+      $("quickStartCard").classList.add("hidden");
+      document.querySelector('[data-view="home"]').click();
+      clearInterval(workoutElapsedTimer);
+      workoutElapsedTimer = setInterval(updateWorkoutHeader, 1000);
+      renderActiveWorkout(); renderStats();
+    }
+
+    function updateWorkoutHeader() {
+      if (!activeWorkout) return;
+      const elapsed = Math.floor((Date.now() - activeWorkout.startedAt) / 1000);
+      const doneSets = activeWorkout.exercises.reduce((acc, ex) => acc + ex.sets.filter(s => s.done).length, 0);
+      $("awMeta").textContent = `${fmtClock(elapsed)} · ${doneSets} series completadas`;
+    }
+
+    function renderActiveWorkout() {
+      if (!activeWorkout) return;
+      updateWorkoutHeader();
+      $("awExercises").innerHTML = activeWorkout.exercises.map((ex, ei) => {
+        const last = lastMarks[ex.name];
+        const lastTxt = last ? (last.type === "time" ? `Última marca: ${last.seconds}s (${last.date})` : `Última marca: ${last.weight}${unit} x ${last.reps} (${last.date})`) : "Sin marca previa";
+        return `
+          <div class="exercise-card">
+            <div class="row">
+              <div><strong>${ex.name}</strong><div class="muted" style="font-size:0.76rem;">${lastTxt}</div></div>
+              <div class="row-wrap">
+                <button class="pill-btn" data-toggle-type="${ei}">${ex.type === "time" ? "⏱ Tiempo" : "🔁 Reps"}</button>
+                <button class="btn btn-danger btn-sm" data-del-awex="${ei}">✕</button>
+              </div>
+            </div>
+            <div style="margin-top:8px;">
+              ${ex.sets.map((s, si) => {
+                const key = `${ei}-${si}`;
+                if (ex.type === "time") {
+                  return `
+                    <div class="set-row time-mode">
+                      <div class="set-num">${si + 1}</div>
+                      <input class="set-input" type="number" min="1" value="${s.seconds}" data-sec="${ei}:${si}" placeholder="seg" />
+                      <button class="btn btn-secondary btn-sm" data-start-settimer="${ei}:${si}">${activeSetTimerKey === key ? "⏸ Parar" : "▶ Contar"}</button>
+                      <button class="check-btn ${s.done ? "done" : ""}" data-done="${ei}:${si}">✓</button>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="set-row">
+                    <div class="set-num">${si + 1}</div>
+                    <input class="set-input" type="number" step="0.5" value="${s.weight}" data-w="${ei}:${si}" placeholder="${unit}" />
+                    <input class="set-input" type="number" value="${s.reps}" data-r="${ei}:${si}" placeholder="reps" />
+                    <button class="check-btn ${s.done ? "done" : ""}" data-done="${ei}:${si}">✓</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <button class="btn btn-secondary btn-sm" style="margin-top:8px;" data-add-set="${ei}">+ Serie</button>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-toggle-type]").forEach(b => b.onclick = () => {
+        const ex = activeWorkout.exercises[+b.dataset.toggleType];
+        ex.type = ex.type === "reps" ? "time" : "reps";
+        ex.sets.forEach(s => { if (ex.type === "time" && !s.seconds) s.seconds = 45; if (ex.type === "reps" && !s.reps) s.reps = 10; });
+        renderActiveWorkout();
+      });
+      document.querySelectorAll("[data-del-awex]").forEach(b => b.onclick = () => { activeWorkout.exercises.splice(+b.dataset.delAwex, 1); renderActiveWorkout(); renderStats(); });
+      document.querySelectorAll("[data-add-set]").forEach(b => b.onclick = () => {
+        const ex = activeWorkout.exercises[+b.dataset.addSet];
+        const prev = ex.sets[ex.sets.length - 1] || {};
+        ex.sets.push({ weight: prev.weight || "", reps: prev.reps || 10, seconds: prev.seconds || 45, done: false });
+        renderActiveWorkout();
+      });
+      document.querySelectorAll("[data-w]").forEach(i => i.oninput = () => { const [ei, si] = i.dataset.w.split(":").map(Number); activeWorkout.exercises[ei].sets[si].weight = i.value; renderStats(); });
+      document.querySelectorAll("[data-r]").forEach(i => i.oninput = () => { const [ei, si] = i.dataset.r.split(":").map(Number); activeWorkout.exercises[ei].sets[si].reps = i.value; renderStats(); });
+      document.querySelectorAll("[data-sec]").forEach(i => i.oninput = () => { const [ei, si] = i.dataset.sec.split(":").map(Number); activeWorkout.exercises[ei].sets[si].seconds = Number(i.value) || 0; });
+      document.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
+        const [ei, si] = b.dataset.done.split(":").map(Number);
+        const ex = activeWorkout.exercises[ei], s = ex.sets[si];
+        s.done = !s.done;
+        if (s.done && (ex.restSec || 0) > 0) startRestTimer(ex.restSec);
+        renderActiveWorkout(); renderStats();
+      });
+      document.querySelectorAll("[data-start-settimer]").forEach(b => b.onclick = () => {
+        const [ei, si] = b.dataset.startSettimer.split(":").map(Number);
+        const key = `${ei}-${si}`;
+        if (activeSetTimerKey === key) { clearInterval(setTimerInterval); activeSetTimerKey = null; renderActiveWorkout(); return; }
+        clearInterval(setTimerInterval); activeSetTimerKey = key;
+        const s = activeWorkout.exercises[ei].sets[si];
+        let left = Number(s.seconds) || 45;
+        renderActiveWorkout();
+        setTimerInterval = setInterval(() => {
+          left--;
+          if (left <= 0) {
+            clearInterval(setTimerInterval); activeSetTimerKey = null; s.done = true;
+            buzzAndBeep(); toast("¡Tiempo cumplido! 💪");
+            if ((activeWorkout.exercises[ei].restSec || 0) > 0) startRestTimer(activeWorkout.exercises[ei].restSec);
+            renderActiveWorkout(); renderStats();
+          } else {
+            const inp = document.querySelector(`[data-sec="${ei}:${si}"]`);
+            if (inp) inp.value = left;
+          }
+        }, 1000);
+      });
+    }
+
+    $("awAddExBtn").addEventListener("click", () => {
+      openExercisePicker((chosen) => {
+        activeWorkout.exercises.push({ name: chosen.name, muscle: chosen.muscle, type: chosen.type || "reps", restSec: 90, sets: [{ weight: lastMarks[chosen.name]?.weight || "", reps: 10, seconds: 45, done: false }] });
+        renderActiveWorkout();
+      });
+    });
+
+    $("cancelWorkoutBtn").addEventListener("click", () => {
+      if (!confirm("¿Cancelar el entreno actual?")) return;
+      activeWorkout = null; clearInterval(workoutElapsedTimer); clearInterval(setTimerInterval); stopRestTimer();
+      $("activeWorkoutCard").classList.add("hidden"); $("quickStartCard").classList.remove("hidden"); renderStats();
+    });
+
+    $("finishWorkoutBtn").addEventListener("click", async () => {
+      if (!activeWorkout) return;
+      const payload = {
+        date: fmtDate(), monthKey: monthKey(), createdAt: Date.now(),
+        durationSec: Math.floor((Date.now() - activeWorkout.startedAt) / 1000),
+        routineName: activeWorkout.routineName, notes: $("awNotes").value.trim(), unit, exercises: activeWorkout.exercises
+      };
+      const ref = await addDoc(uCol("workouts"), payload);
+      history.unshift({ id: ref.id, ...payload });
+      rebuildLastMarks();
+      activeWorkout = null; clearInterval(workoutElapsedTimer); clearInterval(setTimerInterval); stopRestTimer();
+      $("activeWorkoutCard").classList.add("hidden"); $("quickStartCard").classList.remove("hidden");
+      renderAll(); toast("¡Entreno guardado! 🔥");
+    });
+
+    function startRestTimer(sec) {
+      restRemaining = sec; $("restBar").classList.remove("hidden"); $("restClock").textContent = fmtClock(restRemaining);
+      clearInterval(restTimer);
+      restTimer = setInterval(() => {
+        restRemaining--; $("restClock").textContent = fmtClock(restRemaining);
+        if (restRemaining <= 0) { stopRestTimer(); buzzAndBeep(); toast("¡Descanso terminado!"); }
+      }, 1000);
+    }
+    function stopRestTimer() { clearInterval(restTimer); $("restBar").classList.add("hidden"); }
+    $("restMinus").onclick = () => { restRemaining = Math.max(0, restRemaining - 15); $("restClock").textContent = fmtClock(restRemaining); };
+    $("restPlus").onclick = () => { restRemaining += 15; $("restClock").textContent = fmtClock(restRemaining); };
+    $("restSkip").onclick = stopRestTimer;
+
+    function renderLibrary() {
+      const list = allExercises();
+      $("libCountLabel").textContent = `${list.length} ejercicios disponibles`;
+      $("muscleChips").innerHTML = MUSCLES.map(m => `<button class="chip ${selectedMuscle === m ? "active" : ""}" data-m="${m}">${m}</button>`).join("");
+      document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { selectedMuscle = b.dataset.m; renderLibrary(); });
+      const q = ($("libSearch").value || "").toLowerCase();
+      const filtered = list.filter(ex => (selectedMuscle === "Todos" || ex.muscle === selectedMuscle) && (!q || ex.name.toLowerCase().includes(q) || (ex.equip || "").toLowerCase().includes(q)));
+      $("libraryList").innerHTML = filtered.map(ex => `
+        <div class="exercise-card row">
+          <div>
+            <strong>${ex.name}</strong>
+            <div class="row-wrap" style="margin-top:4px;">
+              <span class="badge">${ex.muscle}</span>
+              <span class="badge ${ex.type === "time" ? "badge-orange" : "badge-blue"}">${ex.type === "time" ? "Tiempo" : "Reps"}</span>
+              ${ex.equip ? `<span class="badge">${ex.equip}</span>` : ""}
+              ${ex.custom ? `<span class="badge badge-accent">Propio</span>` : ""}
+            </div>
+          </div>
+          ${ex.custom ? `<button class="btn btn-danger btn-sm" data-del-custom="${ex.id}">✕</button>` : ""}
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-del-custom]").forEach(b => b.onclick = async () => {
+        await deleteDoc(uDoc("custom_exercises", b.dataset.delCustom));
+        customExercises = customExercises.filter(x => x.id !== b.dataset.delCustom);
+        renderLibrary(); toast("Ejercicio eliminado");
+      });
+    }
+    $("libSearch").addEventListener("input", renderLibrary);
+
+    $("newCustomExBtn").addEventListener("click", () => {
+      openModal(`
+        <h3 style="margin-top:0;">Crear ejercicio propio</h3>
+        <div class="field"><label>Nombre</label><input id="cxName" class="input" placeholder="Ej. Press en máquina X" /></div>
+        <div class="field"><label>Grupo muscular</label><select id="cxMuscle" class="select">${MUSCLES.filter(m => m !== "Todos").map(m => `<option>${m}</option>`).join("")}</select></div>
+        <div class="field"><label>Medición por defecto</label><select id="cxType" class="select"><option value="reps">Repeticiones + Peso</option><option value="time">Tiempo</option></select></div>
+        <button id="saveCxBtn" class="btn btn-primary">Guardar ejercicio</button>
+      `);
+      $("saveCxBtn").onclick = async () => {
+        const name = $("cxName").value.trim();
+        if (!name) return toast("Escribe el nombre");
+        const payload = { name, muscle: $("cxMuscle").value, type: $("cxType").value, equip: "Personalizado" };
+        const ref = await addDoc(uCol("custom_exercises"), payload);
+        customExercises.push({ id: ref.id, ...payload, custom: true });
+        closeModal(); renderLibrary(); toast("Ejercicio agregado");
+      };
+    });
+
+    function openExercisePicker(onPick) {
+      let queryStr = "";
+      const draw = () => {
+        const list = allExercises().filter(ex => !queryStr || ex.name.toLowerCase().includes(queryStr) || ex.muscle.toLowerCase().includes(queryStr));
+        openModal(`
+          <div class="row" style="margin-bottom:10px;"><h3 style="margin:0;">Elegir ejercicio</h3><button class="btn btn-secondary btn-sm" id="closePickerBtn">Cerrar</button></div>
+          <input id="pickerSearch" class="input" placeholder="Buscar..." value="${queryStr}" style="margin-bottom:10px;" />
+          <div style="max-height:55vh;overflow-y:auto;">
+            ${list.map(ex => `<div class="exercise-card row" style="cursor:pointer;" data-pick-name="${ex.name}"><div><strong>${ex.name}</strong><div class="muted" style="font-size:0.78rem;">${ex.muscle} · ${ex.type === "time" ? "Tiempo" : "Reps"}</div></div><span class="badge badge-accent">+ Elegir</span></div>`).join("")}
+          </div>
+        `);
+        $("closePickerBtn").onclick = closeModal;
+        $("pickerSearch").focus();
+        $("pickerSearch").oninput = (e) => { queryStr = e.target.value.toLowerCase(); draw(); };
+        document.querySelectorAll("[data-pick-name]").forEach(el => el.onclick = () => { const chosen = allExercises().find(x => x.name === el.dataset.pickName); closeModal(); onPick(chosen); });
+      };
+      draw();
+    }
+
+    function openEditHistoryModal(workout) {
+      const copy = JSON.parse(JSON.stringify(workout));
+      openModal(`
+        <div class="row" style="margin-bottom:10px;">
+          <h3 style="margin:0;">Editar sesión (${copy.date})</h3>
+          <button class="btn btn-secondary btn-sm" id="closeHistModal">Cerrar</button>
+        </div>
+        <div class="field"><label>Notas</label><input id="ehNotes" class="input" value="${copy.notes || ""}" /></div>
+        ${(copy.exercises || []).map((ex, ei) => `
+          <div class="exercise-card">
+            <strong>${ex.name}</strong>
+            ${(ex.sets || []).map((s, si) => ex.type === "time" ? `
+              <div class="set-row time-mode">
+                <div class="set-num">${si+1}</div>
+                <input class="set-input" type="number" data-eh-sec="${ei}:${si}" value="${s.seconds || 0}" />
+                <span class="muted">seg</span>
+                <button class="check-btn ${s.done ? "done" : ""}" data-eh-done="${ei}:${si}">✓</button>
+              </div>
+            ` : `
+              <div class="set-row">
+                <div class="set-num">${si+1}</div>
+                <input class="set-input" type="number" step="0.5" data-eh-w="${ei}:${si}" value="${s.weight || 0}" />
+                <input class="set-input" type="number" data-eh-r="${ei}:${si}" value="${s.reps || 0}" />
+                <button class="check-btn ${s.done ? "done" : ""}" data-eh-done="${ei}:${si}">✓</button>
+              </div>
+            `).join("")}
+          </div>
+        `).join("")}
+        <button id="saveHistEditBtn" class="btn btn-primary">Guardar cambios</button>
+      `);
+      $("closeHistModal").onclick = closeModal;
+      document.querySelectorAll("[data-eh-w]").forEach(i => i.oninput = () => { const [ei,si]=i.dataset.ehW.split(":").map(Number); copy.exercises[ei].sets[si].weight = i.value; });
+      document.querySelectorAll("[data-eh-r]").forEach(i => i.oninput = () => { const [ei,si]=i.dataset.ehR.split(":").map(Number); copy.exercises[ei].sets[si].reps = i.value; });
+      document.querySelectorAll("[data-eh-sec]").forEach(i => i.oninput = () => { const [ei,si]=i.dataset.ehSec.split(":").map(Number); copy.exercises[ei].sets[si].seconds = Number(i.value) || 0; });
+      document.querySelectorAll("[data-eh-done]").forEach(b => b.onclick = () => { const [ei,si]=b.dataset.ehDone.split(":").map(Number); const s=copy.exercises[ei].sets[si]; s.done=!s.done; b.classList.toggle("done", s.done); });
+      $("saveHistEditBtn").onclick = async () => {
+        copy.notes = $("ehNotes").value.trim();
+        const { id, ...payload } = copy;
+        await setDoc(uDoc("workouts", id), payload, { merge: true });
+        const idx = history.findIndex(w => w.id === id);
+        if (idx >= 0) history[idx] = copy;
+        rebuildLastMarks(); closeModal(); renderAll(); toast("Sesión actualizada");
+      };
     }
 
     function renderHistory() {
-      const monthFilter = document.getElementById("historyMonthFilter").value || currentMonthStr();
-      const typeFilter = document.getElementById("historyTypeFilter").value || "all";
-      const listEl = document.getElementById("historyList");
-
-      const items = (state.history || [])
-        .filter((h) => (h.date || "").startsWith(monthFilter))
-        .filter((h) => (typeFilter === "all" ? true : h.type === typeFilter))
-        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0) || (b.date || "").localeCompare(a.date || ""));
-
-      if (!items.length) {
-        listEl.innerHTML = `<div class="empty-state">Sin movimientos con ese filtro en este mes.</div>`;
-        return;
-      }
-
-      const groups = {};
-      items.forEach((item) => {
-        if (!groups[item.date]) groups[item.date] = [];
-        groups[item.date].push(item);
-      });
-
-      const typeBadge = {
-        income: "Ingreso",
-        expense: "Variable",
-        esencial: "Esencial",
-        commitment: "Compromiso",
-        transfer: "Transferencia",
-        adjust: "Cuadre"
-      };
-
-      listEl.innerHTML = Object.keys(groups)
-        .sort((a, b) => b.localeCompare(a))
-        .map((dateKey) => {
-          const rowsHtml = groups[dateKey]
-            .map((h) => {
-              const isPos = h.type === "income" || (h.type === "adjust" && h.amount > 0);
-              const isNeutral = h.type === "transfer";
-              const sign = isPos ? "+" : isNeutral ? "⇄ " : h.type === "adjust" ? "" : "-";
-              const colorClass = isPos ? "pos" : isNeutral ? "" : "neg";
-              const showUndo = canUndoHistoryItem(h);
-              const msiLabel = h.msiMonths && h.msiMonths > 1 ? ` • ${h.msiMonths} MSI` : "";
-
-              return `
-                <div class="item-row">
-                  <div class="item-main">
-                    <div class="item-title">${escapeHtml(h.title)}${escapeHtml(msiLabel)}</div>
-                    <div class="item-meta">
-                      <span class="pill ${h.type === "esencial" ? "pill-esencial" : "pill-user"}">${escapeHtml(h.by || deviceUser)}</span>
-                      <span>${typeBadge[h.type] || ""}</span>
-                      <span>• ${escapeHtml(h.accountName || "")}</span>
-                    </div>
-                  </div>
-                  <div class="item-right">
-                    <div class="item-amount ${colorClass}">${sign}${formatMoney(h.amount)}</div>
-                    <div class="btn-row-actions">
-                      ${showUndo ? `<button class="btn-small btn-secondary" onclick="undoHistoryItem('${h.id}')">Deshacer</button>` : ""}
-                      <button class="btn-small btn-ghost" style="color:var(--danger);" onclick="deleteHistoryItem('${h.id}')">Borrar</button>
-                    </div>
-                  </div>
-                </div>
-              `;
-            })
-            .join("");
-
-          return `
-            <div class="history-group-header">
-              <span>${formatDayHeader(dateKey)}</span>
-              <span>${groups[dateKey].length} mov.</span>
-            </div>
-            ${rowsHtml}
-          `;
-        })
-        .join("");
-    }
-
-    function renderAll() {
-      renderHeader();
-      renderDashboard();
-      renderAccounts();
-      renderHistory();
-    }
-
-    function accountOptionsHtml(opts = {}) {
-      const {
-        selectedId = "",
-        excludeSavings = false,
-        excludeCredit = false,
-        placeholder = "-- Selecciona una cuenta --"
-      } = opts;
-
-      const list = (state.accounts || []).filter((a) => {
-        if (excludeSavings && a.type === "savings") return false;
-        if (excludeCredit && a.type === "credit") return false;
-        return true;
-      });
-
-      const emptyOption = `<option value="" disabled ${!selectedId ? "selected" : ""}>${escapeHtml(placeholder)}</option>`;
-      if (!list.length) {
-        return `${emptyOption}<option value="" disabled>Sin cuentas disponibles</option>`;
-      }
-
-      return (
-        emptyOption +
-        list
-          .map((a) => {
-            const extraInfo =
-              a.type === "credit" ? `Por pagar: ${formatMoney(a.balance)}` : formatMoney(a.balance);
-            return `<option value="${a.id}" ${a.id === selectedId ? "selected" : ""}>${escapeHtml(a.name)} (${extraInfo})</option>`;
-          })
-          .join("")
-      );
-    }
-
-    // Suma un monto a un ciclo específico de tarjeta de crédito (normal o MSI)
-    function addAmountToCardCycle(acc, amount, refDateISO, offsetMonths, sourceKind = "normal") {
-      const { cycleId, cutDate, dueDate } = getCreditCardCycleInfo(acc, refDateISO, offsetMonths);
-      let existing = (state.commitments || []).find(
-        (c) => c.isCardCycle && c.creditCardId === acc.id && c.cycleId === cycleId && !c.paid
-      );
-
-      const numAmt = Number(amount || 0);
-      if (existing) {
-        existing.amount = Number((Number(existing.amount || 0) + numAmt).toFixed(2));
-        if (sourceKind === "msi") {
-          existing.msiSum = Number((Number(existing.msiSum || 0) + numAmt).toFixed(2));
-        } else {
-          existing.normalSum = Number((Number(existing.normalSum || 0) + numAmt).toFixed(2));
-        }
-        existing.paused = false;
-        existing.dueDate = dueDate;
-        existing.cutDate = cutDate;
-      } else {
-        state.commitments.push({
-          id: "com-" + Date.now() + "-" + offsetMonths + "-" + Math.random().toString(36).slice(2, 5),
-          title: `${acc.name} (Corte ${formatDMY(cutDate)})`,
-          amount: Number(numAmt.toFixed(2)),
-          msiSum: sourceKind === "msi" ? Number(numAmt.toFixed(2)) : 0,
-          normalSum: sourceKind === "msi" ? 0 : Number(numAmt.toFixed(2)),
-          hasDate: true,
-          dueDate,
-          cutDate,
-          isCardCycle: true,
-          creditCardId: acc.id,
-          cycleId,
-          kind: "one_time",
-          periodMonths: null,
-          paused: false,
-          paid: false,
-          lastPaidCycle: null,
-          nextCycleDate: null,
-          lastPaidAmount: null,
-          lastPaidAccountId: null
-        });
-      }
-      return { cycleId, cutDate, dueDate, amount: Number(numAmt.toFixed(2)) };
-    }
-
-    // Genera las parcialidades mensuales de MSI y las suma en el compromiso del ciclo de cada mes
-    function addCreditCardMsiInstallments(acc, totalAmount, monthsCount, refDateISO = todayISO()) {
-      const months = Math.max(2, Number(monthsCount || 3));
-      const baseInstallment = Math.floor((Number(totalAmount) * 100) / months) / 100;
-      const remainderCents = Math.round((Number(totalAmount) - baseInstallment * months) * 100);
-      const allocations = [];
-
-      for (let i = 0; i < months; i++) {
-        const extraCent = i < remainderCents ? 0.01 : 0;
-        const part = Number((baseInstallment + extraCent).toFixed(2));
-        const info = addAmountToCardCycle(acc, part, refDateISO, i, "msi");
-        allocations.push({ ...info, sourceKind: "msi" });
-      }
-      return allocations;
-    }
-
-    function revertCycleAllocations(cardAcc, allocations, refDateISO) {
-      if (Array.isArray(allocations) && allocations.length) {
-        allocations.forEach((alloc) => {
-          const amt = Number(alloc.amount || 0);
-          if (amt <= 0) return;
-          const idx = (state.commitments || []).findIndex(
-            (c) => c.isCardCycle && c.creditCardId === cardAcc.id && c.cycleId === alloc.cycleId && !c.paid
-          );
-          if (idx === -1) return;
-
-          if (alloc.sourceKind === "msi") {
-            state.commitments[idx].msiSum = Math.max(0, Number((Number(state.commitments[idx].msiSum || 0) - amt).toFixed(2)));
-          } else {
-            state.commitments[idx].normalSum = Math.max(0, Number((Number(state.commitments[idx].normalSum || 0) - amt).toFixed(2)));
-          }
-
-          const updatedAmt = Number((Number(state.commitments[idx].amount || 0) - amt).toFixed(2));
-          if (updatedAmt <= 0.01) {
-            state.commitments.splice(idx, 1);
-          } else {
-            state.commitments[idx].amount = updatedAmt;
-          }
-        });
-        return;
-      }
-
-      const { cycleId } = getCreditCardCycleInfo(cardAcc, refDateISO || todayISO(), 0);
-      const idx = (state.commitments || []).findIndex(
-        (c) => c.isCardCycle && c.creditCardId === cardAcc.id && c.cycleId === cycleId && !c.paid
-      );
-      if (idx !== -1) {
-        state.commitments.splice(idx, 1);
-      }
-    }
-
-    async function withSubmitGuard(btn, fn) {
-      if (isSubmitting) return;
-      isSubmitting = true;
-      if (btn) btn.disabled = true;
-      try {
-        await fn();
-      } finally {
-        setTimeout(() => {
-          isSubmitting = false;
-          if (btn) btn.disabled = false;
-        }, 400);
-      }
-    }
-
-    const loginScreen = document.getElementById("loginScreen");
-    const appShell = document.getElementById("appShell");
-    const loginForm = document.getElementById("loginForm");
-    const loginMemberSelect = document.getElementById("loginMemberSelect");
-    const loginEmail = document.getElementById("loginEmail");
-    const loginPassword = document.getElementById("loginPassword");
-    const loginError = document.getElementById("loginError");
-
-    if (MEMBERS.includes(deviceUser)) {
-      loginMemberSelect.value = deviceUser;
-    }
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      loginError.textContent = "";
-      if (!loginMemberSelect.value) {
-        loginError.textContent = "Selecciona quién eres antes de entrar.";
-        return;
-      }
-      saveDeviceUser(loginMemberSelect.value);
-
-      try {
-        await setPersistence(auth, browserLocalPersistence);
-        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
-      } catch {
-        loginError.textContent = "No se pudo iniciar sesión. Verifica correo, contraseña o acceso en Firebase.";
-      }
-    });
-
-    async function logoutApp() {
-      if (!confirm("¿Seguro que quieres cerrar sesión en este dispositivo?")) return;
-      if (unsubscribeDoc) {
-        unsubscribeDoc();
-        unsubscribeDoc = null;
-      }
-      if (syncTimer) {
-        clearInterval(syncTimer);
-        syncTimer = null;
-      }
-      await signOut(auth);
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginScreen.classList.add("hidden");
-        appShell.classList.remove("hidden");
-        populateMonthFilter();
-        startRealtimeSync();
-        if (syncTimer) clearInterval(syncTimer);
-        syncTimer = setInterval(() => syncTick(true), 60000);
-      } else {
-        if (unsubscribeDoc) {
-          unsubscribeDoc();
-          unsubscribeDoc = null;
-        }
-        if (syncTimer) {
-          clearInterval(syncTimer);
-          syncTimer = null;
-        }
-        state = defaultState();
-        appShell.classList.add("hidden");
-        loginScreen.classList.remove("hidden");
-      }
-    });
-
-    function startRealtimeSync() {
-      if (unsubscribeDoc) unsubscribeDoc();
-      unsubscribeDoc = onSnapshot(FAMILY_DOC_REF, async (snap) => {
-        if (!snap.exists()) {
-          state = defaultState();
-          await setDoc(FAMILY_DOC_REF, state);
-        } else {
-          const data = snap.data();
-          state = {
-            ...defaultState(),
-            ...data,
-            accounts: Array.isArray(data.accounts) ? data.accounts : [],
-            commitments: Array.isArray(data.commitments) ? data.commitments : [],
-            history: Array.isArray(data.history) ? data.history : []
-          };
-          const { changed, renewedTitles } = refreshRecurringCommitments();
-          if (changed) {
-            await persistState(
-              renewedTitles.length
-                ? { message: `✓ Nuevo ciclo de compromiso: ${renewedTitles.join(", ")}`, variant: "warn" }
-                : null
-            );
-            return;
-          }
-        }
-        renderAll();
-      });
-    }
-
-    function openModal(mode, extra = {}) {
-      const card = document.getElementById("modalCard");
-      const backdrop = document.getElementById("modalBackdrop");
-
-      if (mode === "user") {
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">Perfil en este celular</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <p style="font-size:0.78rem; color:var(--muted); margin:0;">
-            Queda guardado en este dispositivo para saber quién registra cada movimiento.
-          </p>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            ${MEMBERS.map(
-              (member) => `
-              <button class="btn-small ${member === deviceUser ? "btn-pay" : "btn-secondary"}" style="padding:11px; font-size:0.86rem;" onclick="selectUser('${escapeHtml(member)}')">
-                ${escapeHtml(member)} ${member === deviceUser ? "(En este celular)" : ""}
-              </button>
-            `
-            ).join("")}
-          </div>
-        `;
-      } else if (mode === "income") {
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">+ Registrar ingreso</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <form onsubmit="submitIncome(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label>Monto (MXN)</label>
-              <input class="form-control" type="number" step="0.01" min="0.01" required name="amount" placeholder="0.00" />
-            </div>
-            <div class="field">
-              <label>Concepto</label>
-              <input class="form-control" type="text" required name="title" placeholder="Ej. Aporte quincenal, depósito" />
-            </div>
-            <div class="field">
-              <label>¿A qué cuenta entra?</label>
-              <select class="form-control" name="accountId" required>${accountOptionsHtml({ excludeCredit: true })}</select>
-            </div>
-            <button class="btn-primary" type="submit">Guardar ingreso</button>
-          </form>
-        `;
-      } else if (mode === "expense") {
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">- Registrar gasto</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <form onsubmit="submitExpense(event)" id="expenseForm" style="display:flex;flex-direction:column;gap:12px;">
-            <input type="hidden" name="expenseMode" id="expenseModeInput" value="expense" />
-            <div class="field">
-              <label>¿De dónde sale este gasto?</label>
-              <div class="type-toggle-grid">
-                <div class="type-choice selected-var" id="choice-var" onclick="selectExpenseMode('expense')">
-                  <strong>Gasto Variable</strong>
-                  <span>Sale del dinero libre o TDC</span>
-                </div>
-                <div class="type-choice" id="choice-esc" onclick="selectExpenseMode('esencial')">
-                  <strong>Gasto Esencial</strong>
-                  <span>Disponible: ${formatMoney(state.esencialBudget)}</span>
-                </div>
+      $("historyCountBadge").textContent = `${history.length} sesiones`;
+      $("historyList").innerHTML = history.length ? history.map(w => {
+        const totalVol = (w.exercises || []).reduce((acc, ex) => ex.type !== "reps" ? acc : acc + (ex.sets || []).filter(s => s.done).reduce((a, s) => a + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0), 0);
+        return `
+          <div class="history-item">
+            <div class="row">
+              <div><strong>${w.routineName}</strong><div class="muted">${w.date} · ${fmtClock(w.durationSec || 0)} · ${Math.round(totalVol).toLocaleString("es-MX")} ${w.unit || unit}</div></div>
+              <div class="row-wrap">
+                <button class="btn btn-secondary btn-sm" data-edit-w="${w.id}">Editar</button>
+                <button class="btn btn-danger btn-sm" data-del-w="${w.id}">✕</button>
               </div>
             </div>
-            <div class="field">
-              <label>Monto total del gasto (MXN)</label>
-              <input class="form-control" type="number" step="0.01" min="0.01" required name="amount" id="expenseAmountInput" placeholder="0.00" oninput="updateMsiPreview()" />
+            ${w.notes ? `<div class="muted" style="margin-top:6px;font-style:italic;">"${w.notes}"</div>` : ""}
+            <div style="margin-top:8px;font-size:0.82rem;color:#d1d1d6;">
+              ${(w.exercises || []).map(ex => {
+                const done = (ex.sets || []).filter(s => s.done);
+                if (!done.length) return "";
+                const summary = ex.type === "time" ? done.map(s => `${s.seconds}s`).join(", ") : done.map(s => `${s.weight}${w.unit || unit}×${s.reps}`).join(", ");
+                return `<div style="margin-bottom:3px;">• <b>${ex.name}:</b> ${summary}</div>`;
+              }).join("")}
             </div>
-            <div class="field">
-              <label>Concepto</label>
-              <input class="form-control" type="text" required name="title" placeholder="Ej. Súper, gasolina, llantas, celular" />
-            </div>
-            <div class="field">
-              <label>¿Con qué cuenta, efectivo o tarjeta pagaste?</label>
-              <select class="form-control" name="accountId" id="expenseAccountSelect" required onchange="onExpenseAccountChange()">${accountOptionsHtml({ excludeSavings: true })}</select>
-            </div>
-            <div id="creditMsiSection" style="display:none; flex-direction:column; gap:10px;">
-              <div class="field">
-                <label>Modalidad en tarjeta de crédito</label>
-                <select class="form-control" name="paymentPlan" id="paymentPlanSelect" onchange="toggleMsiMonthsField()">
-                  <option value="single">Contado / ciclo normal (1 pago)</option>
-                  <option value="msi">Meses sin Intereses (MSI)</option>
-                </select>
-              </div>
-              <div class="field" id="msiMonthsField" style="display:none;">
-                <label>¿A cuántos meses?</label>
-                <select class="form-control" name="msiMonths" id="msiMonthsSelect" onchange="updateMsiPreview()">
-                  <option value="3">3 meses</option>
-                  <option value="6" selected>6 meses</option>
-                  <option value="9">9 meses</option>
-                  <option value="12">12 meses</option>
-                  <option value="18">18 meses</option>
-                  <option value="24">24 meses</option>
-                </select>
-              </div>
-              <div class="helper-hint" id="msiPreviewHint">
-                Se sumará al compromiso del ciclo según el corte de la tarjeta.
-              </div>
-            </div>
-            <button class="btn-primary" type="submit">Registrar gasto</button>
-          </form>
-        `;
-      } else if (mode === "esencialBudget") {
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">Presupuesto esencial</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
           </div>
-          <p style="font-size:0.8rem; color:var(--muted); margin:0;">
-            Despensa y gasolina. Actual: <strong>${formatMoney(state.esencialBudget)}</strong>.
-          </p>
-          <form onsubmit="submitEsencialBudget(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <input type="hidden" name="opMode" id="esencialOpInput" value="add" />
-            <div class="field">
-              <label>¿Qué quieres hacer?</label>
-              <div class="type-toggle-grid">
-                <div class="type-choice selected-add" id="choice-add" onclick="selectEsencialOp('add')">
-                  <strong>Sumar (+)</strong>
-                  <span>Apartar más dinero</span>
-                </div>
-                <div class="type-choice" id="choice-sub" onclick="selectEsencialOp('sub')">
-                  <strong>Restar (-)</strong>
-                  <span>Devolver a dinero libre</span>
-                </div>
-              </div>
-            </div>
-            <div class="field">
-              <label>Monto (MXN)</label>
-              <input class="form-control" type="number" step="0.01" min="0.01" required name="amount" placeholder="Ej. 1000" />
-            </div>
-            <button class="btn-primary" type="submit">Aplicar cambio</button>
-          </form>
         `;
-      } else if (mode === "commitment" || mode === "editCommitment") {
-        const isEdit = mode === "editCommitment";
-        const c = isEdit ? state.commitments.find((item) => item.id === extra.id) : null;
-        const hasDate = c ? c.hasDate : activeCommitSubtab !== "undated";
-        const kind = c ? c.kind : "one_time";
+      }).join("") : `<div class="muted">Todavía no has finalizado entrenos.</div>`;
 
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">${isEdit ? "Editar compromiso" : "Nuevo compromiso"}</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <form onsubmit="submitCommitment(event, '${c ? c.id : ""}')" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label>Concepto</label>
-              <input class="form-control" type="text" required name="title" value="${c ? escapeHtml(c.title) : ""}" placeholder="Ej. Renta, internet, taller carro" />
-            </div>
-            <div class="field">
-              <label>Monto (MXN)</label>
-              <input class="form-control" type="number" step="0.01" min="0.01" required name="amount" value="${c ? c.amount : ""}" placeholder="0.00" />
-            </div>
-            <div class="field">
-              <label>¿Tiene fecha definida?</label>
-              <select class="form-control" name="hasDate" id="hasDateSelect" onchange="toggleCommitFields()">
-                <option value="yes" ${hasDate ? "selected" : ""}>Sí, con fecha</option>
-                <option value="no" ${!hasDate ? "selected" : ""}>Sin fecha</option>
-              </select>
-            </div>
-            <div class="field" id="dueDateField" style="display:${hasDate ? "flex" : "none"};">
-              <label>Fecha</label>
-              <input class="form-control" type="date" name="dueDate" value="${c?.dueDate || todayISO()}" />
-            </div>
-            <div class="field">
-              <label>Tipo</label>
-              <select class="form-control" name="kind" id="commitKindSelect" onchange="toggleCommitFields()">
-                <option value="one_time" ${kind === "one_time" ? "selected" : ""}>Puntual (una sola vez)</option>
-                <option value="recurring" ${kind === "recurring" ? "selected" : ""}>Recurrente</option>
-              </select>
-            </div>
-            <div class="field" id="periodField" style="display:${kind === "recurring" ? "flex" : "none"};">
-              <label>Periodicidad</label>
-              <select class="form-control" name="periodMonths">
-                <option value="1" ${c?.periodMonths === 1 ? "selected" : ""}>Cada 1 mes (se reinicia al cumplir ciclo)</option>
-                <option value="2" ${c?.periodMonths === 2 ? "selected" : ""}>Cada 2 meses</option>
-              </select>
-            </div>
-            <button class="btn-primary" type="submit">${isEdit ? "Guardar cambios" : "Agregar compromiso"}</button>
-            ${
-              isEdit
-                ? `<button type="button" class="btn-small btn-ghost" style="color:var(--danger);" onclick="deleteCommitment('${c.id}')">Eliminar compromiso</button>`
-                : ""
-            }
-          </form>
-        `;
-      } else if (mode === "resumeOneTime") {
-        const c = state.commitments.find((item) => item.id === extra.id);
-        if (!c) return;
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">Reactivar: ${escapeHtml(c.title)}</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <p style="font-size:0.8rem; color:var(--muted); margin:0;">
-            La fecha anterior (<strong>${formatDMY(c.dueDate)}</strong>) ya pasó. Elige la nueva fecha para este compromiso puntual o déjalo sin fecha fija.
-          </p>
-          <form onsubmit="submitResumeOneTime(event, '${c.id}')" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label>¿Cómo quieres reactivarlo?</label>
-              <select class="form-control" name="hasDate" id="resumeHasDateSelect" onchange="toggleResumeDateField()">
-                <option value="yes" selected>Con nueva fecha</option>
-                <option value="no">Sin fecha fija</option>
-              </select>
-            </div>
-            <div class="field" id="resumeDueDateField">
-              <label>Nueva fecha</label>
-              <input class="form-control" type="date" name="dueDate" value="${todayISO()}" required />
-            </div>
-            <button class="btn-primary" type="submit">Activar compromiso</button>
-          </form>
-        `;
-      } else if (mode === "payCommitment") {
-        const c = state.commitments.find((item) => item.id === extra.id);
-        if (!c) return;
-        const currentAmt = Number(c.amount || 0);
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">Pagar: ${escapeHtml(c.title)}</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <p style="font-size:0.78rem; color:var(--muted); margin:0;">
-            Monto actual del compromiso: <strong>${formatMoney(currentAmt)}</strong>.
-          </p>
-          <form onsubmit="submitPayCommitment(event, '${c.id}')" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label>Monto pagado (MXN)</label>
-              <input class="form-control" type="number" step="0.01" min="0.01" required name="amount" id="payAmountInput" value="${currentAmt}" oninput="togglePartialModeOption(${currentAmt})" />
-            </div>
-            <div class="field" id="lessAmountModeField" style="display:none;">
-              <label>El monto es menor al pendiente: ¿cómo lo aplicamos?</label>
-              <select class="form-control" name="lessMode" id="lessModeSelect">
-                <option value="partial">Abono parcial (dejar restante pendiente)</option>
-                <option value="settle">Liquidar con este monto (cerrar como pagado)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>¿De qué cuenta salió el dinero?</label>
-              <select class="form-control" name="accountId" required>${accountOptionsHtml({ excludeSavings: true, excludeCredit: true })}</select>
-            </div>
-            <button class="btn-primary" type="submit">Confirmar pago</button>
-          </form>
-        `;
-      } else if (mode === "transfer") {
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">Transferir entre cuentas / ahorro</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <form onsubmit="submitTransfer(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label>Desde</label>
-              <select class="form-control" name="fromId" required>${accountOptionsHtml({ excludeCredit: true, placeholder: "-- Selecciona cuenta origen --" })}</select>
-            </div>
-            <div class="field">
-              <label>Hacia</label>
-              <select class="form-control" name="toId" required>${accountOptionsHtml({ excludeCredit: true, placeholder: "-- Selecciona cuenta destino --" })}</select>
-            </div>
-            <div class="field">
-              <label>Monto (MXN)</label>
-              <input class="form-control" type="number" step="0.01" min="0.01" required name="amount" placeholder="0.00" />
-            </div>
-            <button class="btn-primary" type="submit">Transferir</button>
-          </form>
-        `;
-      } else if (mode === "adjustAccount") {
-        const acc = state.accounts.find((a) => a.id === extra.id);
-        if (!acc) return;
-        const isCredit = acc.type === "credit";
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">Cuadrar ${isCredit ? "por pagar" : "saldo"}: ${escapeHtml(acc.name)}</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <p style="font-size:0.8rem; color:var(--muted); margin:0;">
-            ${isCredit ? "Por pagar" : "Saldo"} en la app: <strong>${formatMoney(acc.balance)}</strong>. Escribe el valor real actual; la diferencia quedará en el historial con tu nombre.
-          </p>
-          <form onsubmit="submitAdjustAccount(event, '${acc.id}')" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label>${isCredit ? "Monto real por pagar (MXN)" : "Saldo real actual (MXN)"}</label>
-              <input class="form-control" type="number" step="0.01" required name="realBalance" value="${acc.balance}" />
-            </div>
-            <div class="field">
-              <label>Nota (opcional)</label>
-              <input class="form-control" type="text" name="note" placeholder="Ej. Cuadre de fin de mes" />
-            </div>
-            <button class="btn-primary" type="submit">Aplicar cuadre</button>
-          </form>
-        `;
-      } else if (mode === "editAccount") {
-        const acc = state.accounts.find((a) => a.id === extra.id);
-        if (!acc) return;
-        const isCredit = acc.type === "credit";
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">Editar cuenta</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <form onsubmit="submitEditAccount(event, '${acc.id}')" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label>Nombre</label>
-              <input class="form-control" type="text" required name="name" value="${escapeHtml(acc.name)}" />
-            </div>
-            <div class="field">
-              <label>Tipo</label>
-              <select class="form-control" name="type" id="editAccountTypeSelect" onchange="toggleCreditFields('editAccountTypeSelect', 'editCreditFields')">
-                <option value="bank" ${acc.type === "bank" ? "selected" : ""}>Cuenta / Banco</option>
-                <option value="cash" ${acc.type === "cash" ? "selected" : ""}>Efectivo</option>
-                <option value="savings" ${acc.type === "savings" ? "selected" : ""}>Ahorro (suma al total, no al libre)</option>
-                <option value="credit" ${acc.type === "credit" ? "selected" : ""}>Tarjeta de crédito (no suma al total)</option>
-              </select>
-            </div>
-            <div id="editCreditFields" style="display:${isCredit ? "flex" : "none"}; flex-direction:column; gap:10px;">
-              <div class="field">
-                <label>Límite de crédito (MXN, opcional)</label>
-                <input class="form-control" type="number" step="0.01" min="0" name="creditLimit" value="${acc.creditLimit || 0}" />
-              </div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <div class="field">
-                  <label>Día de corte (1-28)</label>
-                  <input class="form-control" type="number" min="1" max="28" name="cutDay" value="${acc.cutDay || 15}" />
-                </div>
-                <div class="field">
-                  <label>Día de pago (1-28)</label>
-                  <input class="form-control" type="number" min="1" max="28" name="dueDay" value="${acc.dueDay || 5}" />
-                </div>
-              </div>
-            </div>
-            <button class="btn-primary" type="submit">Guardar cambios</button>
-            <button type="button" class="btn-small btn-ghost" style="color:var(--danger);" onclick="deleteAccount('${acc.id}')">Eliminar cuenta</button>
-          </form>
-        `;
-      } else if (mode === "account") {
-        card.innerHTML = `
-          <div class="modal-header">
-            <h3 class="modal-title">Nueva cuenta / tarjeta</h3>
-            <button class="btn-small btn-secondary" onclick="closeModal()">Cerrar</button>
-          </div>
-          <form onsubmit="submitAccount(event)" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label>Nombre</label>
-              <input class="form-control" type="text" required name="name" placeholder="Ej. BBVA, Nu, Efectivo casa" />
-            </div>
-            <div class="field">
-              <label>Tipo</label>
-              <select class="form-control" name="type" id="newAccountTypeSelect" onchange="toggleCreditFields('newAccountTypeSelect', 'newCreditFields')">
-                <option value="bank">Cuenta / Banco</option>
-                <option value="cash">Efectivo</option>
-                <option value="savings">Ahorro (suma al total, no al libre)</option>
-                <option value="credit">Tarjeta de crédito (no suma al total)</option>
-              </select>
-            </div>
-            <div class="field" id="balanceField">
-              <label id="balanceFieldLabel">Saldo inicial (MXN)</label>
-              <input class="form-control" type="number" step="0.01" required name="balance" value="0" />
-            </div>
-            <div id="newCreditFields" style="display:none; flex-direction:column; gap:10px;">
-              <div class="field">
-                <label>Límite de crédito (MXN, opcional)</label>
-                <input class="form-control" type="number" step="0.01" min="0" name="creditLimit" value="0" />
-              </div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <div class="field">
-                  <label>Día de corte (1-28)</label>
-                  <input class="form-control" type="number" min="1" max="28" name="cutDay" value="15" />
-                </div>
-                <div class="field">
-                  <label>Día de pago (1-28)</label>
-                  <input class="form-control" type="number" min="1" max="28" name="dueDay" value="5" />
-                </div>
-              </div>
-            </div>
-            <button class="btn-primary" type="submit">Crear cuenta</button>
-          </form>
-        `;
-      }
-
-      backdrop.classList.add("open");
-    }
-
-    function onExpenseAccountChange() {
-      const accId = document.getElementById("expenseAccountSelect")?.value;
-      const acc = (state.accounts || []).find((a) => a.id === accId);
-      const sec = document.getElementById("creditMsiSection");
-      if (!sec) return;
-      const isCredit = acc && acc.type === "credit";
-      sec.style.display = isCredit ? "flex" : "none";
-      if (!isCredit) {
-        const planSel = document.getElementById("paymentPlanSelect");
-        if (planSel) planSel.value = "single";
-        toggleMsiMonthsField();
-      } else {
-        updateMsiPreview();
-      }
-    }
-
-    function toggleMsiMonthsField() {
-      const isMsi = document.getElementById("paymentPlanSelect")?.value === "msi";
-      const box = document.getElementById("msiMonthsField");
-      if (box) box.style.display = isMsi ? "flex" : "none";
-      updateMsiPreview();
-    }
-
-    function updateMsiPreview() {
-      const hint = document.getElementById("msiPreviewHint");
-      const accId = document.getElementById("expenseAccountSelect")?.value;
-      const acc = (state.accounts || []).find((a) => a.id === accId);
-      if (!hint || !acc || acc.type !== "credit") return;
-
-      const amt = Number(document.getElementById("expenseAmountInput")?.value || 0);
-      const plan = document.getElementById("paymentPlanSelect")?.value || "single";
-      const months = Math.max(2, Number(document.getElementById("msiMonthsSelect")?.value || 6));
-
-      if (plan === "msi") {
-        const perMonth = amt > 0 ? amt / months : 0;
-        const c0 = getCreditCardCycleInfo(acc, todayISO(), 0);
-        hint.textContent =
-          amt > 0
-            ? `≈ ${formatMoney(perMonth)} al mes por ${months} meses. El 1er pago cae el ${formatDMY(c0.dueDate)} (corte ${formatDMY(c0.cutDate)}) y se suma a los gastos de cada ciclo.`
-            : `Se crearán ${months} mensualidades sumadas a los compromisos de cada ciclo de corte.`;
-      } else {
-        const c0 = getCreditCardCycleInfo(acc, todayISO(), 0);
-        hint.textContent = `Se sumará al compromiso del ciclo con corte ${formatDMY(c0.cutDate)} y pago ${formatDMY(c0.dueDate)}.`;
-      }
-    }
-
-    function toggleCreditFields(selectId, containerId) {
-      const isCredit = document.getElementById(selectId)?.value === "credit";
-      const box = document.getElementById(containerId);
-      if (box) box.style.display = isCredit ? "flex" : "none";
-      const lbl = document.getElementById("balanceFieldLabel");
-      if (lbl) lbl.textContent = isCredit ? "Por pagar inicial en tarjeta (MXN)" : "Saldo inicial (MXN)";
-    }
-
-    function togglePartialModeOption(currentCommitmentAmount) {
-      const val = Number(document.getElementById("payAmountInput")?.value || 0);
-      const box = document.getElementById("lessAmountModeField");
-      if (!box) return;
-      box.style.display = val > 0 && val < currentCommitmentAmount ? "flex" : "none";
-    }
-
-    function selectExpenseMode(mode) {
-      document.getElementById("expenseModeInput").value = mode;
-      document.getElementById("choice-var").classList.toggle("selected-var", mode === "expense");
-      document.getElementById("choice-esc").classList.toggle("selected-esc", mode === "esencial");
-    }
-
-    function selectEsencialOp(op) {
-      document.getElementById("esencialOpInput").value = op;
-      document.getElementById("choice-add").classList.toggle("selected-add", op === "add");
-      document.getElementById("choice-sub").classList.toggle("selected-sub", op === "sub");
-    }
-
-    function toggleCommitFields() {
-      const hasDate = document.getElementById("hasDateSelect")?.value === "yes";
-      const kind = document.getElementById("commitKindSelect")?.value;
-      const df = document.getElementById("dueDateField");
-      const pf = document.getElementById("periodField");
-      if (df) df.style.display = hasDate ? "flex" : "none";
-      if (pf) pf.style.display = kind === "recurring" ? "flex" : "none";
-    }
-
-    function toggleResumeDateField() {
-      const hasDate = document.getElementById("resumeHasDateSelect")?.value === "yes";
-      const df = document.getElementById("resumeDueDateField");
-      if (df) {
-        df.style.display = hasDate ? "flex" : "none";
-        const inp = df.querySelector("input[name='dueDate']");
-        if (inp) inp.required = hasDate;
-      }
-    }
-
-    function closeModal() {
-      document.getElementById("modalBackdrop").classList.remove("open");
-    }
-
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === "modalBackdrop") closeModal();
-    }
-
-    function selectUser(name) {
-      if (!confirm(`¿Cambiar el perfil de este celular a ${name}?`)) return;
-      saveDeviceUser(name);
-      closeModal();
-      renderAll();
-      showFeedback(`✓ Este celular ahora está en perfil: ${name}`);
-    }
-
-    function pushHistory(entry) {
-      state.history.push({
-        id: "his-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        date: todayISO(),
-        timestamp: Date.now(),
-        by: deviceUser,
-        createdByEmail: auth.currentUser?.email || "",
-        ...entry
+      document.querySelectorAll("[data-edit-w]").forEach(b => b.onclick = () => openEditHistoryModal(history.find(w => w.id === b.dataset.editW)));
+      document.querySelectorAll("[data-del-w]").forEach(b => b.onclick = async () => {
+        if (!confirm("¿Eliminar este registro del historial?")) return;
+        await deleteDoc(uDoc("workouts", b.dataset.delW));
+        history = history.filter(x => x.id !== b.dataset.delW);
+        rebuildLastMarks(); renderAll(); toast("Registro eliminado");
       });
     }
 
-    async function submitIncome(e) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const amount = Number(fd.get("amount"));
-        const title = String(fd.get("title")).trim();
-        const acc = state.accounts.find((a) => a.id === fd.get("accountId"));
-        if (!acc || amount <= 0) return;
-
-        acc.balance = Number(acc.balance) + amount;
-        pushHistory({
-          type: "income",
-          title,
-          amount,
-          accountId: acc.id,
-          accountName: acc.name
-        });
-
-        closeModal();
-        await persistState({ message: `✓ Ingreso guardado: +${formatMoney(amount)} en "${title}" (${acc.name})` });
-        flashAmounts();
-      });
-    }
-
-    async function submitExpense(e) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const expenseMode = String(fd.get("expenseMode"));
-        const amount = Number(fd.get("amount"));
-        const title = String(fd.get("title")).trim();
-        const acc = state.accounts.find((a) => a.id === fd.get("accountId"));
-        if (!acc || amount <= 0) return;
-
-        if (acc.type === "credit") {
-          const paymentPlan = String(fd.get("paymentPlan") || "single");
-          const msiMonths = Math.max(2, Number(fd.get("msiMonths") || 6));
-
-          acc.balance = Number(acc.balance || 0) + amount;
-          if (expenseMode === "esencial") {
-            state.esencialBudget = Math.max(0, Number(state.esencialBudget || 0) - amount);
-          }
-
-          let cycleAllocations = [];
-          if (paymentPlan === "msi") {
-            cycleAllocations = addCreditCardMsiInstallments(acc, amount, msiMonths, todayISO());
-          } else {
-            const singleAlloc = addAmountToCardCycle(acc, amount, todayISO(), 0, "normal");
-            cycleAllocations = [{ ...singleAlloc, sourceKind: "normal" }];
-          }
-
-          pushHistory({
-            type: expenseMode === "esencial" ? "esencial" : "expense",
-            title,
-            amount,
-            accountId: acc.id,
-            accountName: `${acc.name} (Crédito)`,
-            msiMonths: paymentPlan === "msi" ? msiMonths : null,
-            cycleAllocations
-          });
-
-          closeModal();
-          await persistState({
-            message:
-              paymentPlan === "msi"
-                ? `✓ ${msiMonths} MSI en ${acc.name}: mensualidades agregadas a cada ciclo`
-                : `✓ Compra en ${acc.name}: +${formatMoney(amount)} sumados al ciclo de corte`,
-            variant: "warn"
-          });
-          flashAmounts();
-          return;
-        }
-
-        if (amount > Number(acc.balance) && !confirm(`El saldo en "${acc.name}" (${formatMoney(acc.balance)}) es menor al gasto (${formatMoney(amount)}). ¿Registrar de todas formas?`)) {
-          return;
-        }
-
-        acc.balance = Number(acc.balance) - amount;
-        if (expenseMode === "esencial") {
-          state.esencialBudget = Math.max(0, Number(state.esencialBudget || 0) - amount);
-        }
-
-        pushHistory({
-          type: expenseMode === "esencial" ? "esencial" : "expense",
-          title,
-          amount,
-          accountId: acc.id,
-          accountName: acc.name
-        });
-
-        closeModal();
-        await persistState({
-          message: `✓ ${expenseMode === "esencial" ? "Gasto esencial" : "Gasto variable"}: -${formatMoney(amount)} en "${title}"`,
-          variant: expenseMode === "esencial" ? "purple" : "warn"
-        });
-        flashAmounts();
-      });
-    }
-
-    async function submitEsencialBudget(e) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const opMode = String(fd.get("opMode") || "add");
-        const amount = Number(fd.get("amount"));
-        if (amount <= 0) return;
-
-        const current = Math.max(0, Number(state.esencialBudget || 0));
-        if (opMode === "add") {
-          state.esencialBudget = current + amount;
-          closeModal();
-          await persistState({
-            message: `✓ Presupuesto esencial: +${formatMoney(amount)} (ahora ${formatMoney(state.esencialBudget)})`,
-            variant: "purple"
-          });
-        } else {
-          const applied = Math.min(current, amount);
-          state.esencialBudget = current - applied;
-          closeModal();
-          await persistState({
-            message: `✓ Devuelto a dinero libre: -${formatMoney(applied)} de esencial (ahora ${formatMoney(state.esencialBudget)})`,
-            variant: "warn"
-          });
-        }
-        flashAmounts();
-      });
-    }
-
-    async function submitCommitment(e, editId) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const title = String(fd.get("title")).trim();
-        const amount = Number(fd.get("amount"));
-        const hasDate = fd.get("hasDate") === "yes";
-        const dueDate = hasDate ? String(fd.get("dueDate") || todayISO()) : "";
-        const kind = String(fd.get("kind"));
-        const periodMonths = kind === "recurring" ? Number(fd.get("periodMonths") || 1) : null;
-
-        if (editId) {
-          const idx = state.commitments.findIndex((c) => c.id === editId);
-          if (idx !== -1) {
-            state.commitments[idx] = {
-              ...state.commitments[idx],
-              title,
-              amount,
-              hasDate,
-              dueDate,
-              kind,
-              periodMonths
-            };
-          }
-          closeModal();
-          await persistState({ message: `✓ Compromiso actualizado: "${title}"` });
-        } else {
-          state.commitments.push({
-            id: "com-" + Date.now(),
-            title,
-            amount,
-            hasDate,
-            dueDate,
-            kind,
-            periodMonths,
-            paused: false,
-            paid: false,
-            lastPaidCycle: null,
-            nextCycleDate: null,
-            lastPaidAmount: null,
-            lastPaidAccountId: null
-          });
-          activeCommitSubtab = hasDate ? "dated" : "undated";
-          closeModal();
-          setCommitTab(activeCommitSubtab);
-          await persistState({ message: `✓ Compromiso agregado: "${title}" (${formatMoney(amount)})`, variant: "warn" });
-        }
-        flashAmounts();
-      });
-    }
-
-    async function pauseCommitment(id) {
-      const c = state.commitments.find((item) => item.id === id);
-      if (!c || c.paid || c.paused) return;
-      if (!confirm(`¿Pausar "${c.title}" (${formatMoney(c.amount)})? Dejará de descontarse del dinero libre.`)) return;
-
-      c.paused = true;
-      await persistState({
-        message: `⏸ Pausado: "${c.title}" (no descuenta del dinero libre)`,
-        variant: "warn"
-      });
-      flashAmounts();
-    }
-
-    async function resumeCommitment(id) {
-      const c = state.commitments.find((item) => item.id === id);
-      if (!c || !c.paused) return;
-      if (!confirm(`¿Activar nuevamente el compromiso "${c.title}"?`)) return;
-
-      const curToday = todayISO();
-      const datePassed = Boolean(c.hasDate && c.dueDate && c.dueDate < curToday);
-
-      if (datePassed && c.kind === "one_time") {
-        openModal("resumeOneTime", { id: c.id });
-        return;
-      }
-
-      if (datePassed && c.kind === "recurring") {
-        c.dueDate = computeNextCycleDate(c.dueDate, c.periodMonths || 1, curToday);
-      }
-
-      c.paused = false;
-      activeCommitSubtab = c.hasDate ? "dated" : "undated";
-      setCommitTab(activeCommitSubtab);
-      await persistState({
-        message: datePassed
-          ? `▶ Activado para siguiente ciclo (${formatDMY(c.dueDate)}): "${c.title}"`
-          : `▶ Compromiso activado: "${c.title}"`
-      });
-      flashAmounts();
-    }
-
-    async function submitResumeOneTime(e, id) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const c = state.commitments.find((item) => item.id === id);
-        if (!c) return;
-
-        const fd = new FormData(e.target);
-        const hasDate = fd.get("hasDate") === "yes";
-        const dueDate = hasDate ? String(fd.get("dueDate") || todayISO()) : "";
-
-        c.hasDate = hasDate;
-        c.dueDate = dueDate;
-        c.paused = false;
-
-        activeCommitSubtab = hasDate ? "dated" : "undated";
-        closeModal();
-        setCommitTab(activeCommitSubtab);
-        await persistState({
-          message: `▶ Compromiso activado: "${c.title}"`
-        });
-        flashAmounts();
-      });
-    }
-
-    async function deleteCommitment(id) {
-      const target = state.commitments.find((c) => c.id === id);
-      const label = target ? `"${target.title}"` : "este compromiso";
-      if (!confirm(`¿Seguro que quieres eliminar ${label}?`)) return;
-
-      state.commitments = state.commitments.filter((c) => c.id !== id);
-      closeModal();
-      await persistState({ message: `✓ Compromiso eliminado: ${label}`, variant: "warn" });
-      flashAmounts();
-    }
-
-    async function submitPayCommitment(e, id) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const amount = Number(fd.get("amount"));
-        const acc = state.accounts.find((a) => a.id === fd.get("accountId"));
-        const c = state.commitments.find((item) => item.id === id);
-        if (!acc || !c || amount <= 0) return;
-
-        if (amount > Number(acc.balance) && !confirm(`El saldo en "${acc.name}" (${formatMoney(acc.balance)}) es menor al pago (${formatMoney(amount)}). ¿Confirmar de todas formas?`)) {
-          return;
-        }
-
-        const currentCommitmentAmt = Number(c.amount || 0);
-        const isLessThanCommitment = amount < currentCommitmentAmt;
-        const lessMode = isLessThanCommitment ? String(fd.get("lessMode") || "partial") : "settle";
-        const isPartial = isLessThanCommitment && lessMode === "partial";
-
-        const curToday = todayISO();
-        acc.balance = Number(acc.balance) - amount;
-
-        if (c.isCardCycle && c.creditCardId) {
-          const cardAcc = state.accounts.find((a) => a.id === c.creditCardId);
-          if (cardAcc) {
-            cardAcc.balance = Math.max(0, Number(cardAcc.balance || 0) - amount);
-          }
-        }
-
-        if (isPartial) {
-          const remaining = Math.max(0.01, Number((currentCommitmentAmt - amount).toFixed(2)));
-          c.amount = remaining;
-          c.paid = false;
-          c.paused = false;
-
-          pushHistory({
-            type: "commitment",
-            title: `Abono: ${c.title}`,
-            amount,
-            accountId: acc.id,
-            accountName: acc.name
-          });
-
-          closeModal();
-          await persistState({
-            message: `✓ Abono de ${formatMoney(amount)} a "${c.title}" (restan ${formatMoney(remaining)})`,
-            variant: "warn"
-          });
-        } else {
-          c.paid = true;
-          c.paused = false;
-          c.lastPaidAmount = amount;
-          c.lastPaidAccountId = acc.id;
-          c.lastPaidCycle = currentMonthStr();
-
-          if (c.kind === "recurring") {
-            const anchor = c.hasDate && c.dueDate && c.dueDate > curToday ? c.dueDate : curToday;
-            c.nextCycleDate = computeNextCycleDate(anchor, c.periodMonths || 1, curToday);
-          }
-
-          pushHistory({
-            type: "commitment",
-            title: `Pago: ${c.title}`,
-            amount,
-            accountId: acc.id,
-            accountName: acc.name
-          });
-
-          closeModal();
-          await persistState({ message: `✓ Pagado: "${c.title}" (-${formatMoney(amount)} en ${acc.name})` });
-        }
-        flashAmounts();
-      });
-    }
-
-    async function undoPayCommitment(id) {
-      const c = state.commitments.find((item) => item.id === id);
-      if (!c || !c.paid) return;
-      if (!confirm(`¿Deshacer el pago de "${c.title}" y devolver su monto a la cuenta?`)) return;
-
-      const acc = state.accounts.find((a) => a.id === c.lastPaidAccountId);
-      const refund = Number(c.lastPaidAmount || c.amount || 0);
-      if (acc) {
-        acc.balance = Number(acc.balance) + refund;
-      }
-
-      if (c.isCardCycle && c.creditCardId) {
-        const cardAcc = state.accounts.find((a) => a.id === c.creditCardId);
-        if (cardAcc) {
-          cardAcc.balance = Number(cardAcc.balance || 0) + refund;
-        }
-      }
-
-      c.paid = false;
-      c.lastPaidCycle = null;
-      c.nextCycleDate = null;
-
-      pushHistory({
-        type: "adjust",
-        title: `Deshacer pago: ${c.title}`,
-        amount: refund,
-        accountName: acc ? acc.name : "Cuenta"
-      });
-
-      await persistState({ message: `✓ Pago deshecho: "${c.title}" (+${formatMoney(refund)})`, variant: "warn" });
-      flashAmounts();
-    }
-
-    async function submitTransfer(e) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const fromId = String(fd.get("fromId"));
-        const toId = String(fd.get("toId"));
-        const amount = Number(fd.get("amount"));
-        if (fromId === toId || amount <= 0) return;
-
-        const fromAcc = state.accounts.find((a) => a.id === fromId);
-        const toAcc = state.accounts.find((a) => a.id === toId);
-        if (!fromAcc || !toAcc) return;
-
-        if (amount > Number(fromAcc.balance) && !confirm(`El saldo en "${fromAcc.name}" (${formatMoney(fromAcc.balance)}) es menor a la transferencia (${formatMoney(amount)}). ¿Transferir de todas formas?`)) {
-          return;
-        }
-
-        fromAcc.balance = Number(fromAcc.balance) - amount;
-        toAcc.balance = Number(toAcc.balance) + amount;
-
-        pushHistory({
-          type: "transfer",
-          title: `${fromAcc.name} → ${toAcc.name}`,
-          amount,
-          fromAccountId: fromAcc.id,
-          toAccountId: toAcc.id,
-          accountName: "Movimiento interno"
-        });
-
-        closeModal();
-        await persistState({ message: `✓ Transferido ${formatMoney(amount)}: ${fromAcc.name} → ${toAcc.name}` });
-        flashAmounts();
-      });
-    }
-
-    async function submitAdjustAccount(e, id) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const realBalance = Number(fd.get("realBalance"));
-        const note = String(fd.get("note") || "Cuadre de saldo").trim();
-        const acc = state.accounts.find((a) => a.id === id);
-        if (!acc || isNaN(realBalance)) return;
-
-        const diff = realBalance - Number(acc.balance);
-        acc.balance = realBalance;
-
-        pushHistory({
-          type: "adjust",
-          title: `${note} (${acc.name})`,
-          amount: diff,
-          accountId: acc.id,
-          accountName: acc.name
-        });
-
-        closeModal();
-        await persistState({ message: `✓ Cuadre aplicado en ${acc.name}: ahora ${formatMoney(realBalance)}` });
-        flashAmounts();
-      });
-    }
-
-    async function submitEditAccount(e, id) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const name = String(fd.get("name")).trim();
-        const type = String(fd.get("type"));
-        const acc = state.accounts.find((a) => a.id === id);
-        if (!acc || !name) return;
-
-        acc.name = name;
-        acc.type = type;
-        if (type === "credit") {
-          acc.creditLimit = Math.max(0, Number(fd.get("creditLimit") || 0));
-          acc.cutDay = Math.max(1, Math.min(28, Number(fd.get("cutDay") || 15)));
-          acc.dueDay = Math.max(1, Math.min(28, Number(fd.get("dueDay") || 5)));
-        } else {
-          delete acc.creditLimit;
-          delete acc.cutDay;
-          delete acc.dueDay;
-        }
-        closeModal();
-        await persistState({ message: `✓ Cuenta actualizada: "${name}"` });
-        flashAmounts();
-      });
-    }
-
-    async function deleteAccount(id) {
-      const acc = state.accounts.find((a) => a.id === id);
-      if (!acc) return;
-      if (!confirm(`¿Seguro que quieres eliminar "${acc.name}" (${formatMoney(acc.balance)})?`)) {
-        return;
-      }
-      state.accounts = state.accounts.filter((a) => a.id !== id);
-      closeModal();
-      await persistState({ message: `✓ Cuenta eliminada: "${acc.name}"`, variant: "warn" });
-      flashAmounts();
-    }
-
-    async function submitAccount(e) {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
-      await withSubmitGuard(btn, async () => {
-        const fd = new FormData(e.target);
-        const name = String(fd.get("name")).trim();
-        const type = String(fd.get("type"));
-        const newAcc = {
-          id: "acc-" + Date.now(),
-          name,
-          type,
-          balance: Number(fd.get("balance") || 0)
-        };
-        if (type === "credit") {
-          newAcc.creditLimit = Math.max(0, Number(fd.get("creditLimit") || 0));
-          newAcc.cutDay = Math.max(1, Math.min(28, Number(fd.get("cutDay") || 15)));
-          newAcc.dueDay = Math.max(1, Math.min(28, Number(fd.get("dueDay") || 5)));
-        }
-        state.accounts.push(newAcc);
-        closeModal();
-        await persistState({ message: `✓ Cuenta creada: "${name}"` });
-        flashAmounts();
-      });
-    }
-
-    async function undoHistoryItem(id) {
-      const h = (state.history || []).find((item) => item.id === id);
-      if (!h || !canUndoHistoryItem(h)) return;
-      if (!confirm(`¿Deshacer "${h.title}" (${formatMoney(h.amount)}) y revertir su efecto en los saldos?`)) return;
-
-      const amt = Number(h.amount || 0);
-
-      if (h.type === "income") {
-        const acc = state.accounts.find((a) => a.id === h.accountId);
-        if (!acc) {
-          alert("La cuenta original ya no existe; solo puedes borrar el registro del historial.");
-          return;
-        }
-        acc.balance = Number(acc.balance || 0) - amt;
-      } else if (h.type === "expense" || h.type === "esencial") {
-        const acc = state.accounts.find((a) => a.id === h.accountId);
-        if (!acc) {
-          alert("La cuenta o tarjeta original ya no existe; solo puedes borrar el registro del historial.");
-          return;
-        }
-        if (acc.type === "credit") {
-          acc.balance = Math.max(0, Number(acc.balance || 0) - amt);
-          revertCycleAllocations(acc, h.cycleAllocations, h.date || todayISO());
-        } else {
-          acc.balance = Number(acc.balance || 0) + amt;
-        }
-        if (h.type === "esencial") {
-          state.esencialBudget = Number(state.esencialBudget || 0) + amt;
-        }
-      } else if (h.type === "transfer") {
-        const fromAcc = state.accounts.find((a) => a.id === h.fromAccountId);
-        const toAcc = state.accounts.find((a) => a.id === h.toAccountId);
-        if (!fromAcc || !toAcc) {
-          alert("Alguna de las cuentas de la transferencia ya no existe; solo puedes borrar el registro del historial.");
-          return;
-        }
-        fromAcc.balance = Number(fromAcc.balance || 0) + amt;
-        toAcc.balance = Number(toAcc.balance || 0) - amt;
-      }
-
-      state.history = state.history.filter((item) => item.id !== id);
-      await persistState({ message: `✓ Deshecho: "${h.title}"`, variant: "warn" });
-      flashAmounts();
-    }
-
-    async function deleteHistoryItem(id) {
-      const target = state.history.find((h) => h.id === id);
-      const label = target ? `"${target.title}" (${formatMoney(target.amount)})` : "este movimiento";
-      if (!confirm(`¿Borrar ${label} del historial? Nota: esto NO modifica el saldo de ninguna cuenta.`)) return;
-
-      state.history = state.history.filter((h) => h.id !== id);
-      await persistState({ message: `✓ Movimiento eliminado del historial`, variant: "warn" });
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    window.openModal = openModal;
-    window.closeModal = closeModal;
-    window.closeModalOnBackdrop = closeModalOnBackdrop;
-    window.hideFeedback = hideFeedback;
-    window.switchTab = switchTab;
-    window.setCommitTab = setCommitTab;
-    window.goToPausedCommitments = goToPausedCommitments;
-    window.renderHistory = renderHistory;
-    window.selectUser = selectUser;
-    window.selectExpenseMode = selectExpenseMode;
-    window.selectEsencialOp = selectEsencialOp;
-    window.toggleCommitFields = toggleCommitFields;
-    window.toggleResumeDateField = toggleResumeDateField;
-    window.toggleCreditFields = toggleCreditFields;
-    window.onExpenseAccountChange = onExpenseAccountChange;
-    window.toggleMsiMonthsField = toggleMsiMonthsField;
-    window.updateMsiPreview = updateMsiPreview;
-    window.togglePartialModeOption = togglePartialModeOption;
-    window.submitIncome = submitIncome;
-    window.submitExpense = submitExpense;
-    window.submitEsencialBudget = submitEsencialBudget;
-    window.submitCommitment = submitCommitment;
-    window.pauseCommitment = pauseCommitment;
-    window.resumeCommitment = resumeCommitment;
-    window.submitResumeOneTime = submitResumeOneTime;
-    window.deleteCommitment = deleteCommitment;
-    window.submitPayCommitment = submitPayCommitment;
-    window.undoPayCommitment = undoPayCommitment;
-    window.submitTransfer = submitTransfer;
-    window.submitAdjustAccount = submitAdjustAccount;
-    window.submitEditAccount = submitEditAccount;
-    window.deleteAccount = deleteAccount;
-    window.submitAccount = submitAccount;
-    window.undoHistoryItem = undoHistoryItem;
-    window.deleteHistoryItem = deleteHistoryItem;
-    window.logoutApp = logoutApp;
-
-    populateMonthFilter();
-    renderHeader();
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        syncTick(true);
-      }
-    });
+    function openModal(html) { $("modalContent").innerHTML = html; $("modalBackdrop").classList.remove("hidden"); }
+    function closeModal() { $("modalBackdrop").classList.add("hidden"); $("modalContent").innerHTML = ""; }
+    $("modalBackdrop").addEventListener("click", (e) => { if (e.target === $("modalBackdrop")) closeModal(); });
+    function renderAll() { renderStats(); renderRoutines(); renderLibrary(); renderHistory(); }
   </script>
 </body>
 </html>
